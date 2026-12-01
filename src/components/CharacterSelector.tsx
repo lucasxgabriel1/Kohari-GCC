@@ -17,12 +17,12 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
   }, [selectedCharId]);
 
   return (
-    <div className="bg-stone-900/90 p-4 sm:p-5 rounded-2xl border-2 border-stone-800 shadow-2xl space-y-3">
+    <div className="bg-stone-900/70 p-4 sm:p-5 rounded-2xl border border-stone-800 space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-800/80 pb-3">
         <div className="flex items-center gap-2">
           <Target className="w-5 h-5 text-amber-400" />
           <h2 className="text-base sm:text-lg font-black text-stone-100 tracking-tight">
-            Selecione o Personagem:
+            Personagem
           </h2>
         </div>
         <div className="text-xs text-stone-400 flex items-center gap-2">
@@ -34,16 +34,16 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
       </div>
 
       {/* CONTAINER DA IMAGEM OFICIAL (2170x725px) COM OVERLAY INTERATIVO */}
-      <div className="relative overflow-x-auto no-scrollbar rounded-2xl border-2 border-stone-800 bg-black p-2 sm:p-3 flex justify-center shadow-2xl">
+      <div className="relative overflow-x-auto no-scrollbar rounded-xl bg-stone-950/70 border border-stone-800 p-2 sm:p-3 flex">
         <div
-          className="relative select-none flex-shrink-0 w-full max-w-[1085px]"
-          style={{ aspectRatio: '2170 / 725' }}
+          className="relative select-none flex-shrink-0 w-full min-w-[640px] max-w-[1085px] mx-auto"
+          style={{ aspectRatio: '2170 / 383' }}
         >
           {/* A imagem em alta definição */}
           <img
-            src="/assets/aistudio/image_8fb8ddb1.png"
+            src="/assets/aistudio/personagens_grade.png"
             alt="Seleção de Personagens Grand Chase"
-            className="w-full h-full block pointer-events-none rounded-xl"
+            className="w-full h-full block pointer-events-none"
           />
 
           {/* Grid de 25 slots interativos sobrepostos exatamente sobre cada personagem */}
@@ -71,13 +71,13 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
                 }}
                 className={`absolute z-10 transition-all cursor-pointer group p-1 ${
                   isSelected
-                    ? 'ring-2 ring-amber-400 border-2 border-yellow-300 bg-amber-400/20 shadow-[0_0_20px_rgba(250,204,21,0.85)] rounded-xl'
-                    : 'hover:bg-white/10 hover:ring-1 hover:ring-white/40 rounded-xl'
+                    ? 'ring-2 ring-amber-400 bg-amber-300/15 shadow-[0_0_18px_rgb(240_193_75/0.55)] rounded-lg'
+                    : 'hover:bg-white/10 hover:ring-1 hover:ring-white/40 rounded-lg'
                 }`}
               >
                 {/* Cursor de seleção */}
                 {isSelected && (
-                  <div className="absolute -top-2 -right-1 z-20 pointer-events-none animate-bounce">
+                  <div className="absolute -top-2 -right-1 z-20 pointer-events-none">
                     <div className="w-4 h-4 rounded-full bg-amber-400 border border-stone-950 shadow-md flex items-center justify-center text-[9px] font-black text-stone-950">
                       ✓
                     </div>
@@ -89,9 +89,7 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
         </div>
       </div>
 
-      <p className="text-[11px] text-stone-400 text-center italic">
-        Personagem ativo: <strong className="text-stone-200">{currentChar.name}</strong>.
-      </p>
+      <p className="sm:hidden text-[11px] text-stone-400 text-center">Arraste para o lado para ver todos.</p>
     </div>
   );
 };
