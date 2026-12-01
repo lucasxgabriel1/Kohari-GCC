@@ -41,41 +41,23 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
   // 3. Modo de Busca: Modo A (Qualquer uma - OU) ou Modo B (Todas simultâneas - E)
   const [searchMode, setSearchMode] = useState<RuneSearchMode>('ALL');
 
-  // Obter exclusivamente as 15 habilidades oficiais do Dio
-  const dioSkills = useMemo(() => {
-    const char = GC_CHARACTERS.find((c) => c.id === 'dio') || GC_CHARACTERS[22];
-    if (char && char.skills && char.skills.length > 0) {
-      return char.skills.map((s) => ({
-        name: s.name,
-        rate: s.rate || 6.6667,
-      }));
-    }
-    // Fallback garantido das 15 habilidades do Dio
-    return [
-      { name: 'Foice Mortal / Estrela da Morte', rate: 6.6667 },
-      { name: 'Garra Demoníaca / Esquife de Ossos', rate: 6.6667 },
-      { name: 'Esfera das Trevas', rate: 6.6667 },
-      { name: 'Espada Vingadora / Lança Diabólica', rate: 6.6667 },
-      { name: 'Choque Fantasmagórico / Estocada', rate: 6.6667 },
-      { name: 'Zona Mortal', rate: 6.6667 },
-      { name: 'Aparar / Brilho Caótico', rate: 6.6667 },
-      { name: 'Carga com Lança / Fenda Profunda', rate: 6.6667 },
-      { name: 'Giro Audaz / Empalar', rate: 6.6667 },
-      { name: 'Lança Perfurante', rate: 6.6667 },
-      { name: 'Corte Caótico', rate: 6.6667 },
-      { name: 'Destruição', rate: 6.6667 },
-      { name: 'Império Sombrio', rate: 6.6667 },
-      { name: 'Marca da Morte', rate: 6.6667 },
-      { name: 'Julgamento Antecipado', rate: 6.6667 },
-    ];
-  }, []);
+  // Habilidades oficiais do personagem escolhido (tabela KOG)
+  const charSkills = useMemo(() => {
+    const char = GC_CHARACTERS.find((c) => c.id === charId);
+    return (char?.skills || []).map((s) => ({ name: s.name, rate: s.rate ?? 0 }));
+  }, [charId]);
 
-  // Lista de habilidades selecionadas (inicializada com habilidades do Dio)
-  const [selectedSkills, setSelectedSkills] = useState<SelectedSkillSlot[]>([
-    { name: 'Foice Mortal / Estrela da Morte', ratePercent: 6.6667 },
-    { name: 'Garra Demoníaca / Esquife de Ossos', ratePercent: 6.6667 },
-    { name: 'Esfera das Trevas', ratePercent: 6.6667 },
-  ]);
+  const firstThree = (): SelectedSkillSlot[] =>
+    charSkills.slice(0, 3).map((s) => ({ name: s.name, ratePercent: s.rate }));
+
+  // Lista de habilidades selecionadas (começa com as 3 primeiras do personagem)
+  const [selectedSkills, setSelectedSkills] = useState<SelectedSkillSlot[]>(firstThree);
+
+  // Ao trocar de personagem, volta para as habilidades dele
+  useEffect(() => {
+    setSelectedSkills(firstThree());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [charSkills]);
 
   // Regra de Validação: Ajuste automático quando lockedSlots muda
   // 0 travados -> máx 3 habilidades
@@ -94,7 +76,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
     const count = Math.min(skillsWantedCount, maxSkills);
     const probs: number[] = [];
     for (let i = 0; i < count; i++) {
-      const skill = selectedSkills[i] || { name: 'Habilidade', ratePercent: 6.6667 };
+      const skill = selectedSkills[i] || { name: 'Habilidade', ratePercent: charSkills[i]?.rate ?? 0 };
       probs.push(Math.max(0, Math.min(100, skill.ratePercent)) / 100);
     }
     return probs;
@@ -119,14 +101,8 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
     });
   };
 
-  // Resetar habilidades para as primeiras do Dio
-  const resetDioSkills = () => {
-    setSelectedSkills([
-      { name: dioSkills[0].name, ratePercent: dioSkills[0].rate },
-      { name: dioSkills[1].name, ratePercent: dioSkills[1].rate },
-      { name: dioSkills[2].name, ratePercent: dioSkills[2].rate },
-    ]);
-  };
+  // Resetar habilidades para as primeiras do personagem
+  const resetSkills = () => setSelectedSkills(firstThree());
 
   return (
     <div className="w-full bg-stone-950 text-stone-100 p-5 sm:p-6 rounded-2xl border-2 border-stone-800 shadow-2xl space-y-6">
@@ -136,20 +112,20 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
           <Sparkles className="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
           <div>
             <h3 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-              Simulador de Runa de habilidades do • Dio
+              Simulador de runa · {charName}
             </h3>
             <p className="text-xs text-stone-400 font-medium">
-              habilidades totais possíveis 15
+              {charSkills.length} habilidades possíveis, {charSkills[0]?.rate.toFixed(4)}% cada (tabela oficial KOG)
             </p>
           </div>
         </div>
         <button
           type="button"
-          onClick={resetDioSkills}
+          onClick={resetSkills}
           className="text-xs px-2.5 py-1.5 rounded-lg bg-stone-900 border border-stone-800 text-stone-300 hover:text-amber-300 hover:border-amber-500/40 transition-all flex items-center gap-1.5 cursor-pointer font-medium self-start sm:self-auto"
         >
           <RotateCcw className="w-3.5 h-3.5 text-amber-400" />
-          <span>Restaurar Habilidades do Dio</span>
+          <span>Restaurar seleção</span>
         </button>
       </div>
 
@@ -283,7 +259,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
       {/* 4. MODOS DE BUSCA: MODO A (QUALQUER UMA - OU) vs MODO B (TODAS SIMULTÂNEAS - E) */}
       <div className="space-y-2.5">
         <label className="block text-sm font-semibold text-stone-200">
-          Modo de Combinação das Habilidades do Dio:
+          Modo de combinação:
         </label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* MODO A: QUALQUER UMA (OU) */}
@@ -307,7 +283,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
               </span>
             </div>
             <p className="text-xs text-stone-300 leading-relaxed">
-              Conseguir <strong>pelo menos uma</strong> das habilidades selecionadas nos slots livres (ex: Foice Mortal OU Garra Demoníaca).
+              Conseguir <strong>pelo menos uma</strong> das habilidades selecionadas nos slots livres (ex: {charSkills[0]?.name} OU {charSkills[1]?.name}).
             </p>
           </button>
 
@@ -328,11 +304,11 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
               <span className={`text-[10px] px-2 py-0.5 rounded font-mono ${
                 searchMode === 'ALL' ? 'bg-amber-400 text-stone-950 font-black' : 'bg-stone-800 text-stone-400'
               }`}>
-                P = Permut. × Π p_i
+                inclusão-exclusão
               </span>
             </div>
             <p className="text-xs text-stone-300 leading-relaxed">
-              Conseguir <strong>todas</strong> as habilidades selecionadas na mesma rolagem, uma em cada slot livre (ex: Foice Mortal E Garra Demoníaca).
+              Conseguir <strong>todas</strong> as habilidades selecionadas na mesma rolagem, cada uma em pelo menos um slot livre (ex: {charSkills[0]?.name} E {charSkills[1]?.name}).
             </p>
           </button>
         </div>
@@ -341,12 +317,15 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
       {/* 5. CONFIGURAÇÃO DAS HABILIDADES DO DIO BUSCADAS */}
       <div className="space-y-3 pt-1">
         <label className="text-sm font-semibold text-stone-200 block">
-          Habilidades do Dio Selecionadas:
+          Habilidades de {charName} desejadas:
         </label>
 
         <div className="space-y-2">
           {Array.from({ length: skillsWantedCount }).map((_, idx) => {
-            const current = selectedSkills[idx] || { name: dioSkills[idx]?.name || 'Habilidade', ratePercent: 6.6667 };
+            const current = selectedSkills[idx] || { name: charSkills[idx]?.name || 'Habilidade', ratePercent: charSkills[idx]?.rate ?? 0 };
+            const takenByOthers = new Set(
+              selectedSkills.slice(0, skillsWantedCount).filter((_, j) => j !== idx).map((s) => s.name)
+            );
             return (
               <div
                 key={idx}
@@ -361,14 +340,14 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                       value={current.name}
                       onChange={(e) => {
                         const chosenName = e.target.value;
-                        const found = dioSkills.find((s) => s.name === chosenName);
-                        const rate = found ? found.rate : 6.6667;
+                        const found = charSkills.find((s) => s.name === chosenName);
+                        const rate = found ? found.rate : 0;
                         updateSkill(idx, chosenName, rate);
                       }}
                       className="w-full bg-stone-950 border border-stone-700 text-white text-xs sm:text-sm rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-amber-400"
                     >
-                      {dioSkills.map((sk) => (
-                        <option key={sk.name} value={sk.name}>
+                      {charSkills.map((sk) => (
+                        <option key={sk.name} value={sk.name} disabled={takenByOthers.has(sk.name)}>
                           {sk.name} ({sk.rate.toFixed(4)}%)
                         </option>
                       ))}
