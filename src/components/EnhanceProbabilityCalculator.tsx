@@ -40,6 +40,7 @@ export const EnhanceProbabilityCalculator: React.FC = () => {
         expectedGP: 0,
         stepDetails: [],
         confidenceAttempts: { p50: 0, p75: 0, p90: 0, p95: 0, p99: 0 },
+        confidenceDarkStones: { p50: 0, p75: 0, p90: 0, p95: 0, p99: 0 },
       };
     }
     return calculateMarkovEnhance(startLevel, targetLevel, selectedBooster);
@@ -283,7 +284,7 @@ export const EnhanceProbabilityCalculator: React.FC = () => {
               {markovResult.confidenceAttempts.p50} tentativas
             </div>
             <div className="text-[11px] text-stone-400">
-              ~{Math.round(adjustedDarkStones * 0.75).toLocaleString('pt-BR')} Pedras Negras
+              ~{Math.round(markovResult.confidenceDarkStones.p50 * tierCostMultiplier).toLocaleString('pt-BR')} Pedras Negras
             </div>
           </div>
 
@@ -297,7 +298,7 @@ export const EnhanceProbabilityCalculator: React.FC = () => {
               {markovResult.confidenceAttempts.p75} tentativas
             </div>
             <div className="text-[11px] text-stone-400">
-              ~{Math.round(adjustedDarkStones * 1.15).toLocaleString('pt-BR')} Pedras Negras
+              ~{Math.round(markovResult.confidenceDarkStones.p75 * tierCostMultiplier).toLocaleString('pt-BR')} Pedras Negras
             </div>
           </div>
 
@@ -311,7 +312,7 @@ export const EnhanceProbabilityCalculator: React.FC = () => {
               {markovResult.confidenceAttempts.p90} tentativas
             </div>
             <div className="text-[11px] text-amber-300/80 font-medium">
-              ~{Math.round(adjustedDarkStones * 1.7).toLocaleString('pt-BR')} Pedras Negras
+              ~{Math.round(markovResult.confidenceDarkStones.p90 * tierCostMultiplier).toLocaleString('pt-BR')} Pedras Negras
             </div>
           </div>
 
@@ -325,7 +326,7 @@ export const EnhanceProbabilityCalculator: React.FC = () => {
               {markovResult.confidenceAttempts.p99} tentativas
             </div>
             <div className="text-[11px] text-stone-400">
-              ~{Math.round(adjustedDarkStones * 3.3).toLocaleString('pt-BR')} Pedras Negras
+              ~{Math.round(markovResult.confidenceDarkStones.p99 * tierCostMultiplier).toLocaleString('pt-BR')} Pedras Negras
             </div>
           </div>
         </div>

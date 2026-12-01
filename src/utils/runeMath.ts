@@ -36,14 +36,16 @@ export function getMaxSearchableSkills(lockedSlots: 0 | 1 | 2): number {
 /**
  * Calcula a probabilidade de sucesso em uma única tentativa.
  *
- * Modo A (Qualquer uma das habilidades - OU):
- * P = 1 - (1 - p)^N, onde p = soma das probabilidades individuais das habilidades aceitáveis.
+ * Cada slot livre sorteia uma habilidade de forma independente, e a mesma
+ * habilidade PODE se repetir em mais de um slot (ex: A + A + B).
  *
- * Modo B (Todas as habilidades - E):
- * - 1 habilidade em N slots livres: P = 1 - (1 - pA)^N
- * - 2 habilidades em 2 slots livres: P = 2 * pA * pB
- * - 2 habilidades em 3 slots livres: P = 6 * pA * pB * (1 - pA - pB) ou 6 * pA * pB
- * - 3 habilidades em 3 slots livres: P = 6 * pA * pB * pC
+ * Modo A (Qualquer uma das habilidades - OU):
+ * P = 1 - (1 - p)^N, onde p = soma das probabilidades das habilidades aceitáveis.
+ *
+ * Modo B (Todas as habilidades - E), via inclusão-exclusão:
+ * P = Σ sobre cada subconjunto S das habilidades desejadas de (-1)^|S| × (1 - Σ p_i em S)^N
+ * Ex: 2 habilidades em 3 slots: P = 1 - (1-pA)^3 - (1-pB)^3 + (1-pA-pB)^3
+ * Isso conta corretamente casos como A+A+B, A+B+B e A+B+X.
  */
 export function calculateSingleAttemptChance(
   lockedSlots: 0 | 1 | 2,
@@ -55,50 +57,31 @@ export function calculateSingleAttemptChance(
 
   if (K === 0 || N <= 0) return 0;
 
-  // Garantir que K não exceda N
+  // Não é possível obter mais habilidades distintas do que slots livres
   if (K > N) return 0;
 
+  const probs = skillsProbabilities.map((p) => Math.min(1, Math.max(0, p || 0)));
+
   if (searchMode === 'ANY') {
-    // Modo A: Qualquer uma das habilidades (OU)
-    // p = soma das probabilidades individuais
-    const sumP = skillsProbabilities.reduce((acc, p) => acc + p, 0);
-    const clampedSum = Math.min(1, Math.max(0, sumP));
-    // P = 1 - (1 - p)^N
-    return 1 - Math.pow(1 - clampedSum, N);
+    const sumP = Math.min(1, probs.reduce((acc, p) => acc + p, 0));
+    return 1 - Math.pow(1 - sumP, N);
   }
 
-  // Modo B: Todas as habilidades simultâneas (E)
-  if (K === 1) {
-    const pA = skillsProbabilities[0] || 0;
-    return 1 - Math.pow(1 - pA, N);
-  }
-
-  if (K === 2) {
-    const pA = skillsProbabilities[0] || 0;
-    const pB = skillsProbabilities[1] || 0;
-    if (N === 2) {
-      // Exatamente 2 slots livres: 2 * pA * pB (ordens AB ou BA)
-      return 2 * pA * pB;
+  // Modo B: inclusão-exclusão sobre as habilidades que "faltam"
+  let P = 0;
+  for (let mask = 0; mask < 1 << K; mask++) {
+    let missingMass = 0;
+    let bits = 0;
+    for (let i = 0; i < K; i++) {
+      if (mask & (1 << i)) {
+        missingMass += probs[i];
+        bits++;
+      }
     }
-    if (N === 3) {
-      // 2 habilidades em 3 slots livres: 3 * 2 = 6 permutações
-      // Os 2 slots recebem A e B, e o 3º slot recebe qualquer outro atributo
-      const pOther = Math.max(0, 1 - pA - pB);
-      return 6 * pA * pB * pOther;
-    }
+    const term = Math.pow(Math.max(0, 1 - missingMass), N);
+    P += bits % 2 === 0 ? term : -term;
   }
-
-  if (K === 3) {
-    const pA = skillsProbabilities[0] || 0;
-    const pB = skillsProbabilities[1] || 0;
-    const pC = skillsProbabilities[2] || 0;
-    if (N === 3) {
-      // Exatamente 3 slots livres: 3! = 6 * pA * pB * pC
-      return 6 * pA * pB * pC;
-    }
-  }
-
-  return 0;
+  return Math.min(1, Math.max(0, P));
 }
 
 /**

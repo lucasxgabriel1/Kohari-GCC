@@ -45,13 +45,99 @@ export interface MarkovEnhanceResult {
     stonesPerTry: number;
     gpPerTry: number;
   }[];
-  confidenceAttempts: {
-    p50: number; // Mediana (50% dos jogadores conseguem até aqui)
-    p75: number;
-    p90: number; // 90% dos jogadores conseguem até aqui
-    p95: number;
-    p99: number;
-  };
+  confidenceAttempts: PercentileSet;
+  /** Pedras negras (sem multiplicador de tier) por percentil de jogadores */
+  confidenceDarkStones: PercentileSet;
+}
+
+export interface PercentileSet {
+  p50: number; // Mediana (50% dos jogadores conseguem até aqui)
+  p75: number;
+  p90: number; // 90% dos jogadores conseguem até aqui
+  p95: number;
+  p99: number;
+}
+
+const PERCENTILE_LEVELS: [keyof PercentileSet, number][] = [
+  ['p50', 0.5],
+  ['p75', 0.75],
+  ['p90', 0.9],
+  ['p95', 0.95],
+  ['p99', 0.99],
+];
+
+type StepRates = ReturnType<typeof getEffectiveStepRates>;
+
+/**
+ * Calcula percentis EXATOS do custo total (tentativas ou pedras) até atingir o nível alvo.
+ *
+ * Programação dinâmica sobre o custo acumulado: dist[c][i] = probabilidade de estar no
+ * nível i tendo gasto exatamente c unidades antes da próxima tentativa. Cada tentativa
+ * no nível i custa cost[i] e leva para sucesso / manter / cair / quebrar (volta ao +0).
+ * Quando a massa que chegou ao alvo passa de 50%, 75%, ... registramos o custo.
+ */
+function exactCostPercentiles(
+  startLevel: number,
+  targetLevel: number,
+  rates: StepRates[],
+  cost: number[]
+): PercentileSet {
+  const result: PercentileSet = { p50: 0, p75: 0, p90: 0, p95: 0, p99: 0 };
+  if (startLevel >= targetLevel) return result;
+
+  const n = targetLevel;
+  const maxCost = Math.max(1, ...cost.slice(0, n));
+  // Buffer circular: só precisamos olhar até maxCost unidades à frente
+  const size = maxCost + 1;
+  const ring: number[][] = Array.from({ length: size }, () => Array(n).fill(0));
+  ring[0][startLevel] = 1;
+
+  let absorbed = 0;
+  let pending = 1; // massa ainda não absorvida
+  let pIdx = 0;
+  const HARD_LIMIT = 5_000_000;
+
+  for (let c = 0; c < HARD_LIMIT && pIdx < PERCENTILE_LEVELS.length; c++) {
+    const slot = ring[c % size];
+    let absorbedHere = 0;
+
+    for (let i = 0; i < n; i++) {
+      const m = slot[i];
+      if (m === 0) continue;
+      slot[i] = 0;
+      const r = rates[i];
+      const next = ring[(c + cost[i]) % size];
+      const pSucc = r.successRate / 100;
+      const pStay = r.stayRate / 100;
+      const pDrop = r.dropRate / 100;
+      const pBrk = r.breakRate / 100;
+
+      if (i + 1 >= n) {
+        // Sucesso chega ao alvo: absorvido com custo c + cost[i]
+        absorbedHere += m * pSucc;
+      } else {
+        next[i + 1] += m * pSucc;
+      }
+      next[i] += m * pStay;
+      next[Math.max(0, i - 1)] += m * pDrop;
+      next[0] += m * pBrk;
+    }
+
+    // A massa absorvida nesta iteração termina com custo c + cost do nível; como o
+    // alvo só é atingido a partir de n-1, o custo final é c + cost[n-1].
+    if (absorbedHere > 0) {
+      absorbed += absorbedHere;
+      pending -= absorbedHere;
+      const finalCost = c + cost[n - 1];
+      while (pIdx < PERCENTILE_LEVELS.length && absorbed >= PERCENTILE_LEVELS[pIdx][1] - 1e-12) {
+        result[PERCENTILE_LEVELS[pIdx][0]] = finalCost;
+        pIdx++;
+      }
+    }
+    if (pending < 1e-12) break;
+  }
+
+  return result;
 }
 
 /**
@@ -151,7 +237,13 @@ export function calculateMarkovEnhance(
   const totalExpectedStones = Math.max(0, expectedStonesVec[startLevel] || 0);
   const totalExpectedGP = Math.max(0, expectedGPVec[startLevel] || 0);
 
-  // Detalhes por nível
+  // Número esperado de tentativas feitas em cada nível partindo de startLevel.
+  // Resolve V = e_start + Q^T V (visitas esperadas em cadeia absorvente).
+  const At: number[][] = Array.from({ length: n }, (_, r) => A.map((row) => row[r]));
+  const e: number[] = Array(n).fill(0);
+  if (startLevel < n) e[startLevel] = 1;
+  const visits = solveLinearSystem(At, e);
+
   const stepDetails = [];
   for (let i = 0; i < targetLevel; i++) {
     const r = rates[i];
@@ -162,26 +254,29 @@ export function calculateMarkovEnhance(
       effectiveStayRate: r.stayRate,
       effectiveDropRate: r.dropRate,
       effectiveBreakRate: r.breakRate,
-      expectedVisits: (expectedT[i] || 0) * (r.successRate / 100),
+      expectedVisits: Math.max(0, visits[i] || 0),
       stonesPerTry: steps[i].darkStonesCost,
       gpPerTry: steps[i].gpCost,
     });
   }
 
-  // Estimativa percentil baseada na distribuição geométrica / cadeia absorvente
-  // p50 (mediana) ~ 0.7 * média para processo geométrico composto
-  const p50 = Math.max(targetLevel - startLevel, Math.round(totalExpectedAttempts * 0.75));
-  const p75 = Math.max(p50, Math.round(totalExpectedAttempts * 1.15));
-  const p90 = Math.max(p75, Math.round(totalExpectedAttempts * 1.7));
-  const p95 = Math.max(p90, Math.round(totalExpectedAttempts * 2.2));
-  const p99 = Math.max(p95, Math.round(totalExpectedAttempts * 3.3));
+  // Percentis exatos (não aproximados) de tentativas e de pedras negras
+  const activeRates = rates.slice(0, n);
+  const confidenceAttempts = exactCostPercentiles(startLevel, targetLevel, activeRates, Array(n).fill(1));
+  const confidenceDarkStones = exactCostPercentiles(
+    startLevel,
+    targetLevel,
+    activeRates,
+    steps.slice(0, n).map((s) => s.darkStonesCost)
+  );
 
   return {
     expectedAttempts: Math.round(totalExpectedAttempts * 10) / 10,
     expectedDarkStones: Math.round(totalExpectedStones),
     expectedGP: Math.round(totalExpectedGP),
     stepDetails,
-    confidenceAttempts: { p50, p75, p90, p95, p99 },
+    confidenceAttempts,
+    confidenceDarkStones,
   };
 }
 
