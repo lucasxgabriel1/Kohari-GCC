@@ -1,0 +1,403 @@
+# Fonte: KOG Games - Caixa Avançada de Invocação de Runa de Habilidade
+# https://koggames.com/game/grandchaseclassic/ItemRateTable?tableUID=1057&lang=br
+# Copiado em 2026-12-01. Formato: "@Personagem" seguido de uma habilidade por linha.
+# Os nomes estão exatamente como na tabela oficial (inclusive repetições).
+@Elesis
+Habilidade de 1ª Barra da Espadachim
+Habilidade de 2ª Barra da Espadachim
+Habilidade de 3ª Barra da Espadachim
+Habilidade de 3ª Barra da Espadachim
+Perfurar
+Lança Giratória
+Lança de Fogo
+Dardo das Valquírias
+Impacto Espiral
+Onda de Chamas
+Fúria do Dragão
+Espada da Punição
+Terremoto
+Círculo da Morte
+Caos Final
+Impacto Espiral
+Corte Grandioso
+Lâmina do Alvorecer
+@Lire
+Habilidade de 1ª Barra da Arqueira
+Habilidade de 2ª Barra da Arqueira
+Habilidade de 3ª Barra da Arqueira
+Dança Élfica
+Disparo Crescente
+Chute Perfurante
+Flecha Perfurante
+Assalto Surpresa
+Flecha de Luz
+Ciclone
+Ira Celestial
+Tiro de Eryuell
+Disparo Élfico
+Tempestade Sangrenta
+Disparo Acelerado
+Portal do Disparo
+Último Paraíso
+Estilhaçador dos Céus
+@Arme
+Habilidade de 1ª Barra da Maga
+Habilidade de 2ª Barra da Maga
+Habilidade de 3ª Barra da Maga
+Raios e Relâmpagos
+Habilidade de 1ª Barra da Alquimista
+Habilidade de 2ª Barra da Alquimista
+Habilidade de 3ª Barra da Alquimista
+Explosão
+Tornado
+Nevasca
+Força dos Titãs
+Habilidade de 1ª Barra da Arquimaga
+Habilidade de 2ª Barra da Arquimaga
+Habilidade de 3ª Barra da Arquimaga
+Tempestade de Fogo
+Bombardeio Elemental
+Eclipse Solar
+@Lass
+Habilidade de 1ª Barra do Ninja
+Habilidade de 2ª Barra do Ninja
+Habilidade de 3ª Barra do Ninja
+Tornados Gêmeos
+Fúria da Lâmina
+Explosão de Lâminas
+Lâmina Afiada
+Correntes das Trevas
+Ataque Sônico
+Lâminas Mortais
+Vingança Sombria
+Retalhar
+Lâmina Fantasma
+Espírito da Lâmina
+Corte da Escuridão
+Inundação de Lâminas
+Chama Eterna
+@Ryan
+Habilidade de 1ª Barra do Druida
+Habilidade de 2ª Barra do Druida
+Habilidade de 3ª Barra do Druida
+Chamas Espirituais
+Corte Invertido
+Impacto das Almas
+Giro Fantasma
+Ataque Destruidor
+Frenesi da Terra
+Justiça Selvagem
+Corvo Celeste
+Golpe Perfurante
+Habilidade de 1ª Barra do Executor
+Habilidade de 2ª Barra do Executor
+Habilidade de 3ª Barra do Executor
+Gênesis
+Habilidade de Transformação
+Tufão Violento
+Ira da Natureza
+@Ronan
+Habilidade de 1ª Barra do Arcano
+Habilidade de 2ª Barra do Arcano
+Habilidade de 3ª Barra do Arcano
+Espada do Infinito
+Habilidade de 1ª Barra do Draconiano
+Habilidade de 2ª Barra do Draconiano
+Habilidade de 3ª Barra do Draconiano
+Explosão Estrondosa
+Habilidade de 1ª Barra do Defensor
+Habilidade de 2ª Barra do Defensor
+Habilidade de 3ª Barra do Defensor
+Guardião da Tempestade
+Habilidade de 1ª Barra do Inquisidor
+Habilidade de 2ª Barra do Inquisidor
+Habilidade de 3ª Barra do Inquisidor
+Lâmina Ilusória (Inquisidor)
+Exterminador de Demônios
+Determinação Desesperada
+@Amy
+Habilidade de 1ª Barra da Dançarina
+Habilidade de 2ª Barra da Dançarina
+Habilidade de 3ª Barra da Dançarina
+Dança Contagiante
+Habilidade de 1ª Barra da Musa
+Habilidade de 2ª Barra da Musa
+Habilidade de 3ª Barra da Musa
+Melodia Arrasadora
+Habilidade de 1ª Barra da Diva
+Habilidade de 2ª Barra da Diva
+Habilidade de 3ª Barra da Diva
+Espetáculo Final
+Habilidade de 1ª Barra da Superstar
+Habilidade de 2ª Barra da Superstar
+Habilidade de 3ª Barra da Superstar
+Prisma Brilhante
+Entrada Triunfal
+Presença de Palco
+@Jin
+Habilidade de 1ª Barra do Lutador
+Habilidade de 2ª Barra do Lutador
+Habilidade de 3ª Barra do Lutador
+Chute do Vento Cortante
+Ira do Furacão
+Dança das Tempestades
+Tempestade Vulcânica
+Garra do Tigre
+Habilidade de 1ª Barra do Monge
+Habilidade de 2ª Barra do Monge
+Habilidade de 3ª Barra do Monge
+Fúria da Lótus
+Fênix Ascendente
+Investida do Leopardo
+Dança do Rei
+Ascensão Divina
+Queda Flamejante da Fênix
+Ruína do Imperador das Chamas
+@Sieghart
+Habilidade de 1ª Barra do Gladiador
+Habilidade de 2ª Barra do Gladiador
+Habilidade de 3ª Barra do Gladiador
+Extinção da Alma
+Lâminas Flamejantes
+Castigo das Lâminas
+Lança das Chamas Sombrias
+Conclusão do Destino
+Quebra de Regras
+Armas em Ascenção
+Punição Mortal
+Fúria Descontrolada
+Ataque Imortal
+Lâmina Espiritual
+Lâmina Eterna
+Golpe dos 100 Cortes
+Terror Mortal
+Lâmina do Destino
+@Mari
+Habilidade de 1ª Barra da Tecnomaga
+Habilidade de 2ª Barra da Tecnomaga
+Habilidade de 3ª Barra da Tecnomaga
+Poder Dinâmico
+Onda de Impacto
+Fúria Energética
+Raio do Caos
+Mira Perfeita
+Sem Perdão
+Onda Destruidora
+Extinção
+Arma Definitiva
+Poeira Cósmica
+Campo Estático
+Zero Absoluto
+Super Nova (La Geas)
+Explosão Dimensional
+Além do Horizonte
+@Dio
+Foice Mortal / Estrela da Morte
+Garra Demoníaca / Esquife de Ossos
+Esfera das Trevas
+Espada Vingadora / Lança Diabólica
+Choque Fantasmagórico / Estocada
+Zona Mortal
+Aparar / Brilho Caótico
+Carga com Lança / Fenda Profunda
+Giro Audaz / Empalar
+Lança Perfurante
+Corte Caótico
+Destruição
+Império Sombrio
+Marca da Morte
+Julgamento Antecipado
+@Zero
+Corte Triplo
+Grande X
+Erupção de Ferroadas
+Mordida
+Esmagador de Ossos
+Abismo
+Mega Slash
+Giga Corte
+Impacto Grandioso / Oblívio
+Perdição Brilhante / Onda de Choque
+Domínio Zero / Fissura Dimensional
+Força
+Olho Maligno
+Morte Violenta
+Grande Escuridão
+@Rey
+Lição de Etiqueta / Poder do Mordomo
+Esfera Gravitacional / Esfera Flamejante
+Passagem Secreta
+Empurrão / Palma da Invocação
+Ventos da Incerteza / Lágrima da Noite
+Centro Gravitacional
+Tic-Tac / Gravidade
+Incômodo Demoníaco
+Luz Negra / Ataque Perfeito
+Escuridão Completa
+Vento dos Mortos / Lua Crescente
+Aniquilação
+Essência da Morte
+Mortalidade
+Destruição Final
+@Lupus
+Pulverizar
+Caninos Gêmeos
+Tormenta de Tiros
+Delegar
+Tempo da Bala
+Grilhões da Alma
+Varredura Crescente
+Tempestade Uivante
+Tornado Sangrento
+Estilhaçar
+Eliminar
+Disparo Odioso
+Disparo Final
+Caminhando para a Morte
+Bala da Ruína
+@Lin
+Raio de Luz
+Ventos da Divindade
+Explosão Final
+Julgamento Celestial
+Vento Sagrado / Ferocidade
+Escudo das Almas / Força Sobre-humana
+Grilhões de Luz / Olho da Tempestade
+Tufão / Tempestuosa
+Fragmento da Alma / Chama Interior
+Luz Celestial / Fúria Interior
+Luz Eterna / Explosão Existencial
+Fúria
+Luz da Eternidade
+Rajada Resplandecente
+Sentença Divina
+@Azin
+Chute Martelo
+Inversor de Correntezas
+Dança das Andorinhas
+Investida do Infinito
+Golpe Fatal
+Tempestade Caótica
+Chute Meteoro
+Divisor de Rios
+Técnica Secreta do Gelo
+Presa do Tigre Branco
+Golpe do Dragão Azul
+@Holy
+Golpe Poderoso
+Martelo Demolidor
+Punição
+Martelo Explosivo
+Carga Brutal
+Oráculo
+Nemesis
+Redenção
+Punição Divina
+Revelação Divina
+@Edel
+Ataque Veloz
+Golpe Perfurante
+Lâmina Lunar
+Impacto Estelar
+Espiral
+Legado
+Lâmina Espectral
+Alma Celeste / Presas Gélidas
+Impacto Lunar
+Corte Espacial
+Convicção Inabalável
+@Veigas
+Destruidor
+Devastar
+Distorção
+Tormento
+Tufão da Morte
+Esfera Maligna
+Frenesi das Trevas
+Agonia Ardente
+Golpe Devastador
+Zona Nula
+Buraco Negro
+Canhão Negro
+Lâminas do Tormento
+Dia do Julgamento
+Soberano Dimensional
+Reinado das Trevas
+@Decane
+Flecha Maldita
+Chama Amaldiçoada
+Astrape Sombria
+Domínio
+Proteção
+Liberação Limitada
+Vazio
+Corte Cruel
+Apocalipse
+Falsificação do Destino
+Desenlace
+@Ai
+Ataque Elegante
+Impacto Divino
+Tormenta Divina
+Brandir
+Irromper
+Queda Forçada
+Investida Brilhante
+Pulso Eletrônico
+Cadeia Explosiva
+Detonação Concussiva
+Disparo Orbital
+Devastação Localizada
+Execução da Justiça
+Julgamento
+@Kallia
+Esmagamento Consecutivo
+Explosão em Massa
+Golpe Absoluto
+Punho Flamejante
+Investida Explosiva
+Impulso Meteoro
+Punho Ardente
+Impacto Preciso / Carga Explosiva
+Estouro Extremo
+Erupção Vulcânica
+Portadora do Crepúsculo
+Execução Forçada
+@Uno
+Ventania Misteriosa / Decapitar Alma
+Tormenta Relâmpago / Escamas Brilhantes
+Ventania Furiosa / Faísca Brilhante
+Sangue Escarlate
+Sangue Demoníaco
+Céu Sangrento
+Odor Sangrento
+Meia-lua
+Chuva Sangrenta
+Erradicação
+Corte Nulo
+Lua de Sangue
+@Iris
+Pincelada Pow!
+Estouro Colorido!
+Cores Bam, Bam!
+Pula, Pula!
+Hora do Luffy!
+Bomba Luffy Gigante! / Queda Luffy!
+Brilha, Brilha!
+Sonho Estelar!
+Wadada Festa!
+Explosão de Grafite!
+Luz que Colore o Mundo!
+@Ereb
+Esmagador Brutal
+Colisão Restritiva
+Destruidor Linear
+Ímpeto Divisor
+Refúgio Protetor / Colapso Gravitacional
+Expansão de Domínio
+Veredito Cruel
+Corte da Calamidade
+Lâmina da Ruína
+Colisão Terrestre
+Cataclismo
+Gume da Destruição

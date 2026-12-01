@@ -9,7 +9,7 @@ export const SkillRuneSection: React.FC = () => {
 
   // Localizar personagem atual
   const currentChar = useMemo(() => {
-    return GC_CHARACTERS.find((c) => c.id === selectedCharId) || GC_CHARACTERS[22]; // Dio é index 22
+    return GC_CHARACTERS.find((c) => c.id === selectedCharId) || GC_CHARACTERS[0];
   }, [selectedCharId]);
 
   return (
@@ -34,28 +34,9 @@ export const SkillRuneSection: React.FC = () => {
         onSelectChar={setSelectedCharId}
       />
 
-      {/* SEÇÃO DO DIO: SIMULADOR DE CONCLUSÃO DA RUNA */}
-      {selectedCharId === 'dio' && (
-        <div className="max-w-4xl mx-auto w-full pt-2">
-          <RuneCompletionSimulator charName={currentChar.name} charId={currentChar.id} />
-        </div>
-      )}
-
-      {selectedCharId !== 'dio' && (
-        <div className="max-w-xl mx-auto text-center rounded-2xl border border-dashed border-stone-700 bg-stone-900/50 px-6 py-10">
-          <p className="font-display text-lg font-bold text-amber-200">{currentChar.name}: em breve</p>
-          <p className="text-sm text-stone-400 mt-2">
-            As habilidades de runa deste personagem ainda não foram cadastradas. Por enquanto, o simulador está
-            disponível para o <strong className="text-stone-200">Dio</strong>.
-          </p>
-          <button
-            onClick={() => setSelectedCharId('dio')}
-            className="mt-5 inline-flex items-center rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-stone-950 hover:bg-amber-300 cursor-pointer min-h-11"
-          >
-            Ver o simulador do Dio
-          </button>
-        </div>
-      )}
+      <div className="max-w-4xl mx-auto w-full pt-2">
+        <RuneCompletionSimulator charName={currentChar.name} charId={currentChar.id} />
+      </div>
     </div>
   );
 };
