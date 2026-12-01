@@ -9,7 +9,6 @@ import { SubstatOptimizer } from './SubstatOptimizer';
 import {
   Scale,
   Box,
-  Shield,
   Percent,
   Hammer,
   TrendingUp,
@@ -33,81 +32,69 @@ export const StatRuneSection: React.FC = () => {
     {
       id: 'compare' as StatSubTab,
       label: 'Comparar Runas',
-      sublabel: 'Comparação A vs B (Estilo Runes-BR)',
+      sublabel: 'Runa A contra runa B',
       icon: Scale,
     },
     {
       id: 'chests' as StatSubTab,
-      label: 'Abrir Baús (Gacha)',
-      sublabel: 'Simulador 1x, 10x, 100x',
+      label: 'Abrir Baús',
+      sublabel: 'Simule 1x, 10x ou 100x',
       icon: Box,
     },
     {
       id: 'summon' as StatSubTab,
       label: 'Chance de Invocação',
-      sublabel: 'Probabilidade da runa exata no baú',
+      sublabel: 'Chance da runa exata',
       icon: Percent,
     },
     {
       id: 'enhanceSim' as StatSubTab,
-      label: 'Simular Fortalecimento',
-      sublabel: 'Fortaleça +0 a +9 em tempo real',
+      label: 'Simular Forja',
+      sublabel: 'Forje de +0 a +9',
       icon: Hammer,
     },
     {
       id: 'enhanceCalc' as StatSubTab,
-      label: 'Custo de Fortalecimento',
-      sublabel: 'Média de pedras negras e GP',
+      label: 'Custo de Forja',
+      sublabel: 'Pedras negras e GP',
       icon: TrendingUp,
     },
     {
       id: 'fusion' as StatSubTab,
       label: 'Fusão de Runas',
-      sublabel: 'Simulador de fusão',
+      sublabel: 'Suba o tier fundindo',
       icon: Combine,
     },
     {
       id: 'substats' as StatSubTab,
       label: 'Sub-atributos',
-      sublabel: 'Chance de sub-atributos perfeitos',
+      sublabel: 'Chance de god-roll',
       icon: Target,
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Header da Seção de Runa de Atributo com Imagem T5 e Paleta Roxo & Dourado */}
-      <div className="bg-gradient-to-r from-purple-950/80 via-stone-900 to-amber-950/50 p-5 sm:p-6 rounded-2xl border-2 border-amber-400/50 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-4">
-            <img
-              src="/assets/aistudio/image_32232280.png"
-              alt="Runa de atributo T5"
-              className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl border-2 border-amber-400 shadow-xl bg-purple-950/90 flex-shrink-0"
-            />
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-purple-900/90 text-amber-300 border border-amber-400/40">
-                  Sistema de Runas de Atributo (T1 a T5)
-                </span>
-                <span className="text-xs text-stone-300 flex items-center gap-1 font-semibold">
-                  <Shield className="w-3.5 h-3.5 text-amber-400" /> KOG Oficial Classic
-                </span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-black text-amber-300 tracking-tight mt-1 flex items-center gap-2">
-                <span>Calculadora & Comparador de Runa de Atributo</span>
-              </h2>
-              <p className="text-xs text-stone-300 mt-1">
-                Comparação de runas (A vs B) com cálculo de atributos por Formato, Tier (T1 a T5), Raridade e Nível (+0 a +9) oficial KOG.
-              </p>
-            </div>
-          </div>
+      {/* Cabeçalho da seção */}
+      <div className="flex items-center gap-4">
+        <img
+          src="/assets/aistudio/image_32232280.png"
+          alt=""
+          className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-2xl frame-gold bg-stone-900 p-1 shrink-0"
+        />
+        <div className="min-w-0">
+          <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">Runa de atributo</h2>
+          <p className="text-sm text-stone-400 mt-0.5">
+            Tier T1 a T5, raridade, formato e fortalecimento de +0 a +9.
+          </p>
         </div>
       </div>
 
-      {/* Sub-menu interno para Runa de Atributo */}
-      <div className="bg-stone-900/60 p-2.5 rounded-2xl border border-stone-800 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      {/* Submenu */}
+      <nav
+        aria-label="Ferramentas de runa de atributo"
+        className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2"
+      >
         {subNavItems.map((item) => {
           const Icon = item.icon;
           const isActive = subTab === item.id;
@@ -115,18 +102,24 @@ export const StatRuneSection: React.FC = () => {
             <button
               key={item.id}
               onClick={() => setSubTab(item.id)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`text-left rounded-xl px-3 py-2.5 border cursor-pointer min-h-11 ${
                 isActive
-                  ? 'bg-amber-500 text-stone-950 font-bold shadow-md shadow-amber-500/20'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
+                  ? 'bg-stone-800 border-amber-400/60 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]'
+                  : 'bg-stone-900/60 border-stone-800 hover:border-stone-600 hover:bg-stone-900'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-stone-950' : 'text-stone-400'}`} />
-              <span>{item.label}</span>
+              <span className="flex items-center gap-2">
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-300' : 'text-stone-500'}`} />
+                <span className={`text-[13px] font-bold leading-tight ${isActive ? 'text-amber-100' : 'text-stone-200'}`}>
+                  {item.label}
+                </span>
+              </span>
+              <span className="block text-[11px] text-stone-400 mt-1 leading-snug">{item.sublabel}</span>
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* Renderização do componente ativo dentro de Runa de Atributo */}
       <div>

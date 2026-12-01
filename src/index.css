@@ -1,32 +1,143 @@
 @import "tailwindcss";
 
+/*
+  Tema visual "Noite de Ernas"
+  - Fundo: azul-real profundo (céu noturno do Grand Chase) no lugar do marrom-acinzentado
+  - Destaque: dourado das molduras do jogo (amber), usado com mais parcimônia
+  - Títulos: Cinzel (gravura rúnica); texto: Inter
+  A escala "stone" é redefinida aqui, então todos os componentes herdam a nova paleta.
+*/
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cinzel", "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-stone-50: #f6f8fd;
+  --color-stone-100: #e9eef9;
+  --color-stone-200: #d2daee;
+  --color-stone-300: #b3bedb;
+  --color-stone-400: #8a97bb;
+  --color-stone-500: #627093;
+  --color-stone-600: #44517a;
+  --color-stone-700: #2d3a60;
+  --color-stone-800: #1c2747;
+  --color-stone-850: #16203b;
+  --color-stone-900: #111930;
+  --color-stone-950: #0a1022;
+
+  /* Dourado um pouco mais "metálico" e menos laranja */
+  --color-amber-200: #fbe7a8;
+  --color-amber-300: #f7d778;
+  --color-amber-400: #f0c14b;
+  --color-amber-500: #dca52b;
+  --color-amber-600: #b8841c;
+  --color-amber-700: #8f6316;
+  --color-amber-800: #6b4914;
+  --color-amber-900: #4a3312;
+  --color-amber-950: #2a1d0b;
+}
+
+@layer base {
+  html {
+    background: var(--color-stone-950);
+  }
+
+  body {
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgb(64 92 190 / 0.28), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgb(240 193 75 / 0.07), transparent 60%),
+      var(--color-stone-950);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  /* Padrão sutil de runas ao fundo */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none' stroke='%23ffffff' stroke-width='1.2'%3E%3Cpath d='M20 18v24M20 18l10 8M20 30l10 8'/%3E%3Cpath d='M78 70l10 22 10-22M88 70v22'/%3E%3Cpath d='M86 16l-8 12h16zM86 28v14'/%3E%3Cpath d='M18 82h18M27 74v22M20 76l14 14'/%3E%3C/svg%3E");
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+
+  ::selection {
+    background: rgb(240 193 75 / 0.3);
+    color: var(--color-amber-200);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber-400);
+    outline-offset: 2px;
+  }
+
+  button,
+  select,
+  input {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 150ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
 @layer utilities {
-  /* Hide scrollbar for Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
-  /* Hide scrollbar for IE, Edge and Firefox */
   .no-scrollbar {
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Painel com borda dourada fina, estilo moldura do jogo */
+  .frame-gold {
+    border: 1px solid rgb(240 193 75 / 0.35);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 0 0 1px rgb(10 16 34 / 0.8),
+      0 18px 40px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .font-display {
+    font-family: var(--font-display);
   }
 }
 
-/* Custom dark scrollbar */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #0c0a09;
+  background: var(--color-stone-950);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #292524;
+  background: var(--color-stone-700);
   border-radius: 9999px;
+  border: 2px solid var(--color-stone-950);
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #44403c;
+  background: var(--color-stone-600);
 }
