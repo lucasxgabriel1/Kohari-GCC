@@ -1,13 +1,30 @@
 import React, { useState } from 'react';
 import { ChestGachaSimulator } from './ChestGachaSimulator';
 import { RuneComparator } from './RuneComparator';
+import { SummonProbabilityCalculator } from './SummonProbabilityCalculator';
+import { EnhanceSimulator } from './EnhanceSimulator';
+import { EnhanceProbabilityCalculator } from './EnhanceProbabilityCalculator';
+import { RuneFusionCalculator } from './RuneFusionCalculator';
+import { SubstatOptimizer } from './SubstatOptimizer';
 import {
   Scale,
   Box,
   Shield,
+  Percent,
+  Hammer,
+  TrendingUp,
+  Combine,
+  Target,
 } from 'lucide-react';
 
-export type StatSubTab = 'compare' | 'chests';
+export type StatSubTab =
+  | 'compare'
+  | 'chests'
+  | 'summon'
+  | 'enhanceSim'
+  | 'enhanceCalc'
+  | 'fusion'
+  | 'substats';
 
 export const StatRuneSection: React.FC = () => {
   const [subTab, setSubTab] = useState<StatSubTab>('compare');
@@ -24,6 +41,36 @@ export const StatRuneSection: React.FC = () => {
       label: 'Abrir Baús (Gacha)',
       sublabel: 'Simulador 1x, 10x, 100x',
       icon: Box,
+    },
+    {
+      id: 'summon' as StatSubTab,
+      label: 'Chance de Invocação',
+      sublabel: 'Probabilidade da runa exata no baú',
+      icon: Percent,
+    },
+    {
+      id: 'enhanceSim' as StatSubTab,
+      label: 'Simular Fortalecimento',
+      sublabel: 'Fortaleça +0 a +9 em tempo real',
+      icon: Hammer,
+    },
+    {
+      id: 'enhanceCalc' as StatSubTab,
+      label: 'Custo de Fortalecimento',
+      sublabel: 'Média de pedras negras e GP',
+      icon: TrendingUp,
+    },
+    {
+      id: 'fusion' as StatSubTab,
+      label: 'Fusão de Runas',
+      sublabel: 'Simulador de fusão',
+      icon: Combine,
+    },
+    {
+      id: 'substats' as StatSubTab,
+      label: 'Sub-atributos',
+      sublabel: 'Chance de sub-atributos perfeitos',
+      icon: Target,
     },
   ];
 
@@ -71,7 +118,7 @@ export const StatRuneSection: React.FC = () => {
               className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 isActive
                   ? 'bg-amber-500 text-stone-950 font-bold shadow-md shadow-amber-500/20'
-                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-850'
+                  : 'text-stone-400 hover:text-stone-200 hover:bg-stone-800'
               }`}
             >
               <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-stone-950' : 'text-stone-400'}`} />
@@ -85,6 +132,11 @@ export const StatRuneSection: React.FC = () => {
       <div>
         {subTab === 'compare' && <RuneComparator />}
         {subTab === 'chests' && <ChestGachaSimulator />}
+        {subTab === 'summon' && <SummonProbabilityCalculator />}
+        {subTab === 'enhanceSim' && <EnhanceSimulator />}
+        {subTab === 'enhanceCalc' && <EnhanceProbabilityCalculator />}
+        {subTab === 'fusion' && <RuneFusionCalculator />}
+        {subTab === 'substats' && <SubstatOptimizer />}
       </div>
     </div>
   );

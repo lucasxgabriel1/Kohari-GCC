@@ -480,7 +480,11 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                 {searchMode === 'ANY' ? (
                   <>Modo A (Qualquer uma): P = 1 - (1 - p)^{calcResult.freeSlots}</>
                 ) : (
-                  <>Modo B (Todas juntas): P = {skillsWantedCount === 2 ? '2 × pA × pB' : skillsWantedCount === 3 ? '6 × pA × pB × pC' : 'pA'}</>
+                  <>Modo B (Todas juntas): P = {skillsWantedCount === 1
+                    ? `1 - (1 - pA)^${calcResult.freeSlots}`
+                    : skillsWantedCount === 2
+                    ? `1 - (1-pA)^${calcResult.freeSlots} - (1-pB)^${calcResult.freeSlots} + (1-pA-pB)^${calcResult.freeSlots}`
+                    : '6 × pA × pB × pC'}</>
                 )}
               </p>
               <p className="text-[11px] text-stone-400 leading-relaxed">
