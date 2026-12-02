@@ -6,7 +6,7 @@ interface RuneIconProps {
   title?: string;
 }
 
-// Ícones oficiais do Grand Chase Classic, recortados da moldura do inventário
+// Ícones oficiais do Grand Chase Classic sobre o slot roxo de raridade lendária
 const SRC: Record<RuneIconProps['variant'], string> = {
   skill: '/assets/runes/runa_habilidade.png',
   stat: '/assets/runes/runa_atributo.png',
@@ -16,7 +16,7 @@ export const RuneIcon: React.FC<RuneIconProps> = ({ variant, className = 'w-10 h
   <img
     src={SRC[variant]}
     alt={title ?? ''}
-    className={`${className} object-contain drop-shadow-[0_2px_6px_rgb(0_0_0/0.45)]`}
+    className={`${className} object-contain drop-shadow-[0_4px_10px_rgb(0_0_0/0.5)]`}
     draggable={false}
   />
 );

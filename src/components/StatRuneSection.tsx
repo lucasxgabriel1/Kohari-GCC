@@ -33,7 +33,7 @@ export const StatRuneSection: React.FC = () => {
     <div className="space-y-6">
       {/* Cabeçalho da seção */}
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl frame-gold bg-stone-900 p-1.5 shrink-0">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0">
           <RuneIcon variant="stat" className="w-full h-full" />
         </div>
         <div className="min-w-0">

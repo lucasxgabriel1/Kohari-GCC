@@ -16,7 +16,7 @@ export const SkillRuneSection: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl frame-gold bg-stone-900 p-1.5 shrink-0">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0">
           <RuneIcon variant="skill" className="w-full h-full" />
         </div>
         <div className="min-w-0">

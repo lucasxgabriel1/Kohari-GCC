@@ -110,8 +110,12 @@ export default function App() {
                   }`}
                 >
                   <span
-                    className={`hidden sm:flex w-8 h-8 shrink-0 items-center justify-center rounded-lg overflow-hidden border ${
-                      active ? 'border-amber-400/70 bg-stone-950' : 'border-stone-700 bg-stone-950/60'
+                    className={`hidden sm:flex w-9 h-9 shrink-0 items-center justify-center rounded-lg overflow-hidden ${
+                      slot.icon
+                        ? active
+                          ? 'ring-2 ring-amber-400/80'
+                          : 'opacity-80 group-hover:opacity-100'
+                        : `border ${active ? 'border-amber-400/70 bg-stone-950' : 'border-stone-700 bg-stone-950/60'}`
                     }`}
                   >
                     {slot.icon ? (
