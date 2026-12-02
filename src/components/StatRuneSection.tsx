@@ -1,28 +1,16 @@
 import React, { useState } from 'react';
-import { ChestGachaSimulator } from './ChestGachaSimulator';
 import { RuneComparator } from './RuneComparator';
-import { SummonProbabilityCalculator } from './SummonProbabilityCalculator';
-import { EnhanceSimulator } from './EnhanceSimulator';
 import { EnhanceProbabilityCalculator } from './EnhanceProbabilityCalculator';
-import { RuneFusionCalculator } from './RuneFusionCalculator';
 import { SubstatOptimizer } from './SubstatOptimizer';
 import {
   Scale,
-  Box,
-  Percent,
-  Hammer,
   TrendingUp,
-  Combine,
   Target,
 } from 'lucide-react';
 
 export type StatSubTab =
   | 'compare'
-  | 'chests'
-  | 'summon'
-  | 'enhanceSim'
   | 'enhanceCalc'
-  | 'fusion'
   | 'substats';
 
 export const StatRuneSection: React.FC = () => {
@@ -36,34 +24,10 @@ export const StatRuneSection: React.FC = () => {
       icon: Scale,
     },
     {
-      id: 'chests' as StatSubTab,
-      label: 'Abrir Baús',
-      sublabel: 'Simule 1x, 10x ou 100x',
-      icon: Box,
-    },
-    {
-      id: 'summon' as StatSubTab,
-      label: 'Chance de Invocação',
-      sublabel: 'Chance da runa exata',
-      icon: Percent,
-    },
-    {
-      id: 'enhanceSim' as StatSubTab,
-      label: 'Simular Forja',
-      sublabel: 'Forje de +0 a +9',
-      icon: Hammer,
-    },
-    {
       id: 'enhanceCalc' as StatSubTab,
       label: 'Custo de Forja',
       sublabel: 'Pedras negras e GP',
       icon: TrendingUp,
-    },
-    {
-      id: 'fusion' as StatSubTab,
-      label: 'Fusão de Runas',
-      sublabel: 'Suba o tier fundindo',
-      icon: Combine,
     },
     {
       id: 'substats' as StatSubTab,
@@ -93,7 +57,7 @@ export const StatRuneSection: React.FC = () => {
       {/* Submenu */}
       <nav
         aria-label="Ferramentas de runa de atributo"
-        className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2"
+        className="grid grid-cols-1 sm:grid-cols-3 gap-2"
       >
         {subNavItems.map((item) => {
           const Icon = item.icon;
@@ -124,11 +88,7 @@ export const StatRuneSection: React.FC = () => {
       {/* Renderização do componente ativo dentro de Runa de Atributo */}
       <div>
         {subTab === 'compare' && <RuneComparator />}
-        {subTab === 'chests' && <ChestGachaSimulator />}
-        {subTab === 'summon' && <SummonProbabilityCalculator />}
-        {subTab === 'enhanceSim' && <EnhanceSimulator />}
         {subTab === 'enhanceCalc' && <EnhanceProbabilityCalculator />}
-        {subTab === 'fusion' && <RuneFusionCalculator />}
         {subTab === 'substats' && <SubstatOptimizer />}
       </div>
     </div>
