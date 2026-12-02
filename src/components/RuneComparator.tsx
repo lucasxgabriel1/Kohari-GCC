@@ -14,6 +14,9 @@ import {
   getSecondaryStatValue,
   getSubStatUpgradeStep,
   getRankUpgradeSummary,
+  RANK_TOTAL_UPS,
+  RANK_UP_PRESETS,
+  MAX_UPS_PER_SUBSTAT,
   RUNES_BR_SECONDARY_NAME_TO_ID,
   RuneTier,
   RuneRank,
@@ -27,6 +30,8 @@ interface SubStatEntry {
   value: number;
   unit: string;
   isMeta?: boolean;
+  /** Quantos ups (melhorias) caíram neste sub-atributo: +0, +1 ou +2 */
+  ups: 0 | 1 | 2;
 }
 
 interface ConfigurableRune {
@@ -74,13 +79,13 @@ const resolveSubStatCollisions = (
       );
 
       if (replacement) {
-        const step = getSubStatUpgradeStep(rank, i);
         updated.push({
           id: replacement.id,
           name: replacement.name,
-          value: getSecondaryStatValue(replacement.id, tier, step),
+          value: getSecondaryStatValue(replacement.id, tier, currentSub.ups),
           unit: replacement.unit,
           isMeta: replacement.isMeta,
+          ups: currentSub.ups,
         });
       } else {
         updated.push(currentSub);
@@ -90,6 +95,17 @@ const resolveSubStatCollisions = (
 
   return updated;
 };
+
+// Recalcula o valor de cada sub-atributo a partir do tier e dos ups marcados
+const withSubStatValues = (rune: ConfigurableRune): ConfigurableRune => ({
+  ...rune,
+  subStats: rune.subStats.map((sub) => ({
+    ...sub,
+    value: getSecondaryStatValue(sub.id, rune.tier, sub.ups),
+  })),
+});
+
+const usedUps = (subStats: SubStatEntry[]) => subStats.reduce((acc, s) => acc + s.ups, 0);
 
 export const RuneComparator: React.FC = () => {
   // Runa 1 (Equipada / Atual) - T4 Épica (3 melhorias: 1º slot +2, 2º slot +1, 3º slot +0)
@@ -102,9 +118,9 @@ export const RuneComparator: React.FC = () => {
     mainStatName: 'Ataque Especial',
     mainStatValue: getMainStatValue('Ataque Especial', 'T4', 'Épica', 'Triângulo'),
     subStats: [
-      { id: 'crit_damage', name: 'Dano Crítico', value: getSecondaryStatValue('crit_damage', 'T4', getSubStatUpgradeStep('Épica', 0)), unit: '%', isMeta: true },
-      { id: 'attack', name: 'Ataque', value: getSecondaryStatValue('attack', 'T4', getSubStatUpgradeStep('Épica', 1)), unit: '', isMeta: true },
-      { id: 'crit_rate', name: 'Aumento de Chance de Crítico', value: getSecondaryStatValue('crit_rate', 'T4', getSubStatUpgradeStep('Épica', 2)), unit: '%', isMeta: false },
+      { id: 'crit_damage', name: 'Dano Crítico', value: getSecondaryStatValue('crit_damage', 'T4', getSubStatUpgradeStep('Épica', 0)), unit: '%', isMeta: true, ups: getSubStatUpgradeStep('Épica', 0) },
+      { id: 'attack', name: 'Ataque', value: getSecondaryStatValue('attack', 'T4', getSubStatUpgradeStep('Épica', 1)), unit: '', isMeta: true, ups: getSubStatUpgradeStep('Épica', 1) },
+      { id: 'crit_rate', name: 'Aumento de Chance de Crítico', value: getSecondaryStatValue('crit_rate', 'T4', getSubStatUpgradeStep('Épica', 2)), unit: '%', isMeta: false, ups: getSubStatUpgradeStep('Épica', 2) },
     ],
   }));
 
@@ -118,9 +134,9 @@ export const RuneComparator: React.FC = () => {
     mainStatName: 'Ataque Especial',
     mainStatValue: getMainStatValue('Ataque Especial', 'T5', 'Lendária', 'Triângulo'),
     subStats: [
-      { id: 'crit_damage', name: 'Dano Crítico', value: getSecondaryStatValue('crit_damage', 'T5', getSubStatUpgradeStep('Lendária', 0)), unit: '%', isMeta: true },
-      { id: 'attack', name: 'Ataque', value: getSecondaryStatValue('attack', 'T5', getSubStatUpgradeStep('Lendária', 1)), unit: '', isMeta: true },
-      { id: 'harrier_res', name: 'Resistência a Contaminação', value: getSecondaryStatValue('harrier_res', 'T5', getSubStatUpgradeStep('Lendária', 2)), unit: '%', isMeta: false },
+      { id: 'crit_damage', name: 'Dano Crítico', value: getSecondaryStatValue('crit_damage', 'T5', getSubStatUpgradeStep('Lendária', 0)), unit: '%', isMeta: true, ups: getSubStatUpgradeStep('Lendária', 0) },
+      { id: 'attack', name: 'Ataque', value: getSecondaryStatValue('attack', 'T5', getSubStatUpgradeStep('Lendária', 1)), unit: '', isMeta: true, ups: getSubStatUpgradeStep('Lendária', 1) },
+      { id: 'harrier_res', name: 'Resistência a Contaminação', value: getSecondaryStatValue('harrier_res', 'T5', getSubStatUpgradeStep('Lendária', 2)), unit: '%', isMeta: false, ups: getSubStatUpgradeStep('Lendária', 2) },
     ],
   }));
 
@@ -137,7 +153,7 @@ export const RuneComparator: React.FC = () => {
   // Atualizar campo da Runa 1 (sempre recalculando os valores fixos oficiais)
   const updateRune1 = (updater: (prev: ConfigurableRune) => ConfigurableRune) => {
     setRune1((prev) => {
-      const updated = updater(prev);
+      const updated = withSubStatValues(updater(prev));
       updated.mainStatValue = calculateDefaultMainStatValue(
         updated.mainStatName,
         updated.tier,
@@ -151,7 +167,7 @@ export const RuneComparator: React.FC = () => {
   // Atualizar campo da Runa 2 (sempre recalculando os valores fixos oficiais)
   const updateRune2 = (updater: (prev: ConfigurableRune) => ConfigurableRune) => {
     setRune2((prev) => {
-      const updated = updater(prev);
+      const updated = withSubStatValues(updater(prev));
       updated.mainStatValue = calculateDefaultMainStatValue(
         updated.mainStatName,
         updated.tier,
@@ -183,9 +199,9 @@ export const RuneComparator: React.FC = () => {
       );
       if (available.length === 0) return;
       const first = available[0];
-      const newSlotIdx = rune.subStats.length;
-      const step = getSubStatUpgradeStep(rune.rank, newSlotIdx);
-      const defaultVal = getSecondaryStatValue(first.id, rune.tier, step);
+      const remaining = Math.max(0, RANK_TOTAL_UPS[rune.rank] - usedUps(rune.subStats));
+      const ups = Math.min(MAX_UPS_PER_SUBSTAT, remaining) as 0 | 1 | 2;
+      const defaultVal = getSecondaryStatValue(first.id, rune.tier, ups);
 
       updateFn((prev) => ({
         ...prev,
@@ -197,6 +213,7 @@ export const RuneComparator: React.FC = () => {
             value: defaultVal,
             unit: first.unit,
             isMeta: first.isMeta,
+            ups,
           },
         ],
       }));
@@ -204,35 +221,53 @@ export const RuneComparator: React.FC = () => {
 
     const removeSubStat = (idxToRemove: number) => {
       updateFn((prev) => {
-        const filtered = prev.subStats.filter((_, i) => i !== idxToRemove);
-        return {
-          ...prev,
-          subStats: filtered.map((sub, sIdx) => ({
-            ...sub,
-            value: getSecondaryStatValue(sub.id, prev.tier, getSubStatUpgradeStep(prev.rank, sIdx)),
-          })),
-        };
+        return { ...prev, subStats: prev.subStats.filter((_, i) => i !== idxToRemove) };
       });
     };
 
     const changeSubStatType = (idx: number, newId: string) => {
       const found = POSSIBLE_SUBSTATS.find((s) => s.id === newId);
       if (!found) return;
-      const step = getSubStatUpgradeStep(rune.rank, idx);
-      const defaultVal = getSecondaryStatValue(found.id, rune.tier, step);
-
       updateFn((prev) => {
         const copy = [...prev.subStats];
         copy[idx] = {
           id: found.id,
           name: found.name,
-          value: defaultVal,
+          value: 0,
           unit: found.unit,
           isMeta: found.isMeta,
+          ups: prev.subStats[idx]?.ups ?? 0,
         };
         return { ...prev, subStats: copy };
       });
     };
+
+    const totalUps = RANK_TOTAL_UPS[rune.rank];
+    const used = usedUps(rune.subStats);
+    const missing = totalUps - used;
+
+    // Clicar na caixinha k marca até k ups; clicar de novo na mesma desmarca uma
+    const toggleUp = (idx: number, box: 1 | 2) => {
+      updateFn((prev) => {
+        const current = prev.subStats[idx].ups;
+        const target = (current === box ? box - 1 : box) as 0 | 1 | 2;
+        const others = usedUps(prev.subStats) - current;
+        if (others + target > RANK_TOTAL_UPS[prev.rank]) return prev;
+        const copy = [...prev.subStats];
+        copy[idx] = { ...copy[idx], ups: target };
+        return { ...prev, subStats: copy };
+      });
+    };
+
+    const applyPreset = (preset: (0 | 1 | 2)[]) => {
+      updateFn((prev) => ({
+        ...prev,
+        subStats: prev.subStats.map((sub, i) => ({ ...sub, ups: preset[i] ?? 0 })),
+      }));
+    };
+
+    const isPresetActive = (preset: (0 | 1 | 2)[]) =>
+      rune.subStats.length > 0 && rune.subStats.every((s, i) => s.ups === (preset[i] ?? 0));
 
     return (
       <div className="bg-stone-900/80 border-2 border-stone-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
@@ -263,10 +298,7 @@ export const RuneComparator: React.FC = () => {
                 updateFn((prev) => ({
                   ...prev,
                   tier: newTier,
-                  subStats: prev.subStats.map((sub, sIdx) => ({
-                    ...sub,
-                    value: getSecondaryStatValue(sub.id, newTier, getSubStatUpgradeStep(prev.rank, sIdx)),
-                  })),
+                  subStats: prev.subStats,
                 }));
               }}
               className="w-full bg-stone-950 border border-stone-700 rounded-lg px-2 py-1.5 text-xs text-white font-bold focus:outline-none focus:border-amber-400"
@@ -290,7 +322,7 @@ export const RuneComparator: React.FC = () => {
                   rank: newRank,
                   subStats: prev.subStats.map((sub, sIdx) => ({
                     ...sub,
-                    value: getSecondaryStatValue(sub.id, prev.tier, getSubStatUpgradeStep(newRank, sIdx)),
+                    ups: RANK_UP_PRESETS[newRank][0][sIdx] ?? 0,
                   })),
                 }));
               }}
@@ -370,8 +402,15 @@ export const RuneComparator: React.FC = () => {
               <span className="font-semibold text-stone-300">
                 Sub-Atributos ({rune.subStats.length}/3):
               </span>
-              <span className="text-[10px] text-stone-400 font-medium">
-                ({getRankUpgradeSummary(rune.rank)})
+              <span
+                className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${
+                  missing === 0
+                    ? 'text-amber-200 border-amber-400/40 bg-amber-400/10'
+                    : 'text-sky-200 border-sky-400/40 bg-sky-400/10'
+                }`}
+                title={getRankUpgradeSummary(rune.rank)}
+              >
+                Ups {used}/{totalUps}
               </span>
             </div>
             {rune.subStats.length < 3 && (
@@ -386,6 +425,35 @@ export const RuneComparator: React.FC = () => {
             )}
           </div>
 
+          {/* Atalhos com as distribuições possíveis da raridade */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] text-stone-400">Combinações da {rune.rank === 'Normal' ? 'Comum' : rune.rank}:</span>
+            {RANK_UP_PRESETS[rune.rank].map((preset) => {
+              const active = isPresetActive(preset);
+              return (
+                <button
+                  key={preset.join('')}
+                  type="button"
+                  onClick={() => applyPreset(preset)}
+                  aria-pressed={active}
+                  className={`text-[11px] font-mono font-bold px-2 py-1 rounded-md border cursor-pointer ${
+                    active
+                      ? 'bg-amber-400 text-stone-950 border-amber-300'
+                      : 'bg-stone-950 text-stone-300 border-stone-700 hover:border-amber-400/60 hover:text-amber-200'
+                  }`}
+                >
+                  {preset.map((u) => `+${u}`).join(' ')}
+                </button>
+              );
+            })}
+          </div>
+
+          {missing > 0 && rune.subStats.length > 0 && (
+            <p className="text-[11px] text-sky-300">
+              Falta marcar {missing} {missing === 1 ? 'up' : 'ups'} ({totalUps} no total na runa {rune.rank === 'Normal' ? 'Comum' : rune.rank}, até +2 por sub-atributo).
+            </p>
+          )}
+
           {rune.subStats.length === 0 ? (
             <div className="p-3 text-center rounded-xl bg-stone-950/40 border border-dashed border-stone-800 text-xs text-stone-500">
               Nenhum sub-atributo ativo. Clique em "Adicionar" acima.
@@ -393,17 +461,17 @@ export const RuneComparator: React.FC = () => {
           ) : (
             <div className="space-y-1.5">
               {rune.subStats.map((sub, idx) => {
-                const upgradeStep = getSubStatUpgradeStep(rune.rank, idx);
-                const fixedVal = getSecondaryStatValue(sub.id, rune.tier, upgradeStep);
+                const fixedVal = getSecondaryStatValue(sub.id, rune.tier, sub.ups);
+                const othersUsed = used - sub.ups;
                 return (
                   <div
                     key={idx}
-                    className="p-2 rounded-xl bg-stone-950 border border-stone-800/90 flex items-center justify-between gap-2 text-xs"
+                    className="p-2 rounded-xl bg-stone-950 border border-stone-800/90 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 text-xs"
                   >
                     <select
                       value={sub.id}
                       onChange={(e) => changeSubStatType(idx, e.target.value)}
-                      className="bg-stone-900 border border-stone-700/80 rounded-lg px-2 py-1 text-xs text-stone-200 flex-1 focus:outline-none focus:border-amber-400 truncate"
+                      className="bg-stone-900 border border-stone-700/80 rounded-lg px-2 py-1.5 text-xs text-stone-200 basis-full sm:basis-auto sm:flex-1 min-w-0 focus:outline-none focus:border-amber-400 truncate"
                     >
                       {POSSIBLE_SUBSTATS.map((opt) => {
                         const primaryCanonical = getCanonicalStatId(rune.mainStatName);
@@ -434,19 +502,48 @@ export const RuneComparator: React.FC = () => {
                       })}
                     </select>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span
-                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded border select-none ${
-                          upgradeStep === 2
-                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-                            : upgradeStep === 1
-                            ? 'bg-sky-500/15 text-sky-300 border-sky-500/40'
-                            : 'bg-stone-800/60 text-stone-400 border-stone-700/60'
-                        }`}
-                        title={`${upgradeStep} melhoria(s) extra(s) aplicadas neste slot`}
+                    <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                      <div
+                        role="group"
+                        aria-label={`Ups em ${sub.name}`}
+                        className="flex items-center gap-1"
                       >
-                        +{upgradeStep}
-                      </span>
+                        {([1, 2] as const).map((box) => {
+                          const checked = sub.ups >= box;
+                          const target = sub.ups === box ? box - 1 : box;
+                          const blocked = !checked && othersUsed + target > totalUps;
+                          return (
+                            <button
+                              key={box}
+                              type="button"
+                              onClick={() => toggleUp(idx, box)}
+                              disabled={blocked}
+                              aria-pressed={checked}
+                              title={
+                                blocked
+                                  ? `Sem ups sobrando (${totalUps} no total)`
+                                  : checked
+                                  ? `Desmarcar up ${box}`
+                                  : `Marcar up ${box}`
+                              }
+                              className={`w-5 h-5 rounded-[5px] border-2 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed ${
+                                checked
+                                  ? 'bg-amber-400 border-amber-300 shadow-[0_0_8px_rgb(240_193_75/0.45)]'
+                                  : blocked
+                                  ? 'border-stone-800 bg-stone-900/40 opacity-40'
+                                  : 'border-stone-600 bg-stone-900 hover:border-amber-400/70'
+                              }`}
+                            >
+                              {checked && (
+                                <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true">
+                                  <path d="M2.5 6.5 5 9l4.5-6" fill="none" stroke="#0a1022" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              )}
+                            </button>
+                          );
+                        })}
+                        <span className="w-6 text-[11px] font-mono font-bold text-stone-400 text-center">+{sub.ups}</span>
+                      </div>
 
                       <div className="min-w-[4.75rem] bg-stone-900/90 border border-stone-700/80 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-amber-300 text-right select-none shadow-inner">
                         +{fixedVal}{sub.unit}

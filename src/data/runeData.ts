@@ -420,17 +420,38 @@ export const getSubStatUpgradeStep = (rank: RuneRank, slotIndex: number): 0 | 1 
   return 0;
 };
 
+/** Total de ups (melhorias) que os sub-atributos recebem até o +9, por raridade */
+export const RANK_TOTAL_UPS: Record<RuneRank, number> = {
+  Normal: 1,
+  Rara: 2,
+  Épica: 3,
+  Lendária: 4,
+};
+
+/** Máximo de ups que um único sub-atributo pode receber */
+export const MAX_UPS_PER_SUBSTAT = 2;
+
+/** Distribuições possíveis dos ups entre os 3 sub-atributos (cada um no máximo +2) */
+export const RANK_UP_PRESETS: Record<RuneRank, (0 | 1 | 2)[][]> = {
+  Normal: [[1, 0, 0]],
+  Rara: [
+    [2, 0, 0],
+    [1, 1, 0],
+  ],
+  Épica: [
+    [2, 1, 0],
+    [1, 1, 1],
+  ],
+  Lendária: [
+    [2, 2, 0],
+    [2, 1, 1],
+  ],
+};
+
 export const getRankUpgradeSummary = (rank: RuneRank): string => {
-  switch (rank) {
-    case 'Lendária':
-      return '4 melhorias (+2 / +2 / +0)';
-    case 'Épica':
-      return '3 melhorias (+2 / +1 / +0)';
-    case 'Rara':
-      return '2 melhorias (+2 / +0 / +0)';
-    case 'Normal':
-      return '1 melhoria (+1 / +0 / +0)';
-  }
+  const total = RANK_TOTAL_UPS[rank];
+  const options = RANK_UP_PRESETS[rank].map((p) => p.map((u) => `+${u}`).join(' / ')).join(' ou ');
+  return `${total} ${total === 1 ? 'up' : 'ups'}: ${options}`;
 };
 
 // Matriz oficial KOG de Tier x Grau do Baú Avançado de Runas (%)
