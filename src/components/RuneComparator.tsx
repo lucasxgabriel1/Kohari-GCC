@@ -389,16 +389,6 @@ export const RuneComparator: React.FC = () => {
               <span className="font-semibold text-stone-300">
                 Sub-Atributos ({rune.subStats.length}/3):
               </span>
-              <span
-                className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${
-                  missing === 0
-                    ? 'text-amber-200 border-amber-400/40 bg-amber-400/10'
-                    : 'text-sky-200 border-sky-400/40 bg-sky-400/10'
-                }`}
-                title={getRankUpgradeSummary(rune.rank)}
-              >
-                Ups {used}/{totalUps}
-              </span>
             </div>
             {rune.subStats.length < 3 && (
               <button
