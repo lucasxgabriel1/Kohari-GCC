@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
 import { RuneComparator } from './RuneComparator';
-import { EnhanceProbabilityCalculator } from './EnhanceProbabilityCalculator';
 import { SubstatOptimizer } from './SubstatOptimizer';
 import {
   Scale,
-  TrendingUp,
   Target,
 } from 'lucide-react';
 
 export type StatSubTab =
   | 'compare'
-  | 'enhanceCalc'
   | 'substats';
 
 export const StatRuneSection: React.FC = () => {
@@ -22,12 +19,6 @@ export const StatRuneSection: React.FC = () => {
       label: 'Comparar Runas',
       sublabel: 'Runa A contra runa B',
       icon: Scale,
-    },
-    {
-      id: 'enhanceCalc' as StatSubTab,
-      label: 'Custo de Forja',
-      sublabel: 'Pedras negras e GP',
-      icon: TrendingUp,
     },
     {
       id: 'substats' as StatSubTab,
@@ -57,7 +48,7 @@ export const StatRuneSection: React.FC = () => {
       {/* Submenu */}
       <nav
         aria-label="Ferramentas de runa de atributo"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-2"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-2"
       >
         {subNavItems.map((item) => {
           const Icon = item.icon;
@@ -88,7 +79,6 @@ export const StatRuneSection: React.FC = () => {
       {/* Renderização do componente ativo dentro de Runa de Atributo */}
       <div>
         {subTab === 'compare' && <RuneComparator />}
-        {subTab === 'enhanceCalc' && <EnhanceProbabilityCalculator />}
         {subTab === 'substats' && <SubstatOptimizer />}
       </div>
     </div>
