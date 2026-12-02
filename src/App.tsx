@@ -3,6 +3,7 @@ import { SkillRuneSection } from './components/SkillRuneSection';
 import { StatRuneSection } from './components/StatRuneSection';
 import { GuidesSection } from './components/GuidesSection';
 import { BookOpen } from 'lucide-react';
+import { RuneIcon } from './components/RuneIcon';
 
 export type MainRuneSlot = 'skill' | 'stat' | 'guides';
 
@@ -11,21 +12,21 @@ const SLOTS: {
   label: string;
   short: string;
   hint: string;
-  img?: string;
+  icon?: 'skill' | 'stat';
 }[] = [
   {
     id: 'skill',
     label: 'Runa de habilidade',
     short: 'Habilidade',
     hint: 'Chance de completar a runa',
-    img: '/assets/aistudio/image_de97ce87.png',
+    icon: 'skill',
   },
   {
     id: 'stat',
     label: 'Runa de atributo',
     short: 'Atributo',
-    hint: 'Comparar, invocar, fortalecer',
-    img: '/assets/aistudio/image_32232280.png',
+    hint: 'Comparar runas e sub-atributos',
+    icon: 'stat',
   },
   {
     id: 'guides',
@@ -113,8 +114,8 @@ export default function App() {
                       active ? 'border-amber-400/70 bg-stone-950' : 'border-stone-700 bg-stone-950/60'
                     }`}
                   >
-                    {slot.img ? (
-                      <img src={slot.img} alt="" className="w-full h-full object-contain p-0.5" />
+                    {slot.icon ? (
+                      <RuneIcon variant={slot.icon} className="w-full h-full" />
                     ) : (
                       <BookOpen className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
                     )}

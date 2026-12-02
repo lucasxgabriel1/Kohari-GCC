@@ -1,3 +1,4 @@
+import { RuneIcon } from './RuneIcon';
 import React, { useState } from 'react';
 import { RuneComparator } from './RuneComparator';
 import { SubstatOptimizer } from './SubstatOptimizer';
@@ -32,11 +33,9 @@ export const StatRuneSection: React.FC = () => {
     <div className="space-y-6">
       {/* Cabeçalho da seção */}
       <div className="flex items-center gap-4">
-        <img
-          src="/assets/aistudio/image_32232280.png"
-          alt=""
-          className="w-14 h-14 sm:w-16 sm:h-16 object-contain rounded-2xl frame-gold bg-stone-900 p-1 shrink-0"
-        />
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl frame-gold bg-stone-900 p-1.5 shrink-0">
+          <RuneIcon variant="stat" className="w-full h-full" />
+        </div>
         <div className="min-w-0">
           <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">Runa de atributo</h2>
           <p className="text-sm text-stone-400 mt-0.5">
