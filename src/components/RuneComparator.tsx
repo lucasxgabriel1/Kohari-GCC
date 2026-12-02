@@ -246,19 +246,6 @@ export const RuneComparator: React.FC = () => {
     const used = usedUps(rune.subStats);
     const missing = totalUps - used;
 
-    // Clicar na caixinha k marca até k ups; clicar de novo na mesma desmarca uma
-    const toggleUp = (idx: number, box: 1 | 2) => {
-      updateFn((prev) => {
-        const current = prev.subStats[idx].ups;
-        const target = (current === box ? box - 1 : box) as 0 | 1 | 2;
-        const others = usedUps(prev.subStats) - current;
-        if (others + target > RANK_TOTAL_UPS[prev.rank]) return prev;
-        const copy = [...prev.subStats];
-        copy[idx] = { ...copy[idx], ups: target };
-        return { ...prev, subStats: copy };
-      });
-    };
-
     const applyPreset = (preset: (0 | 1 | 2)[]) => {
       updateFn((prev) => ({
         ...prev,
@@ -450,7 +437,7 @@ export const RuneComparator: React.FC = () => {
 
           {missing > 0 && rune.subStats.length > 0 && (
             <p className="text-[11px] text-sky-300">
-              Falta marcar {missing} {missing === 1 ? 'up' : 'ups'} ({totalUps} no total na runa {rune.rank === 'Normal' ? 'Comum' : rune.rank}, até +2 por sub-atributo).
+              Faltam {missing} {missing === 1 ? 'up' : 'ups'}: escolha uma combinação acima.
             </p>
           )}
 
@@ -462,7 +449,6 @@ export const RuneComparator: React.FC = () => {
             <div className="space-y-1.5">
               {rune.subStats.map((sub, idx) => {
                 const fixedVal = getSecondaryStatValue(sub.id, rune.tier, sub.ups);
-                const othersUsed = used - sub.ups;
                 return (
                   <div
                     key={idx}
@@ -503,47 +489,18 @@ export const RuneComparator: React.FC = () => {
                     </select>
 
                     <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-                      <div
-                        role="group"
-                        aria-label={`Ups em ${sub.name}`}
-                        className="flex items-center gap-1"
+                      <span
+                        className={`w-8 text-center text-[11px] font-mono font-bold px-1.5 py-0.5 rounded border select-none ${
+                          sub.ups === 2
+                            ? 'bg-amber-400/15 text-amber-200 border-amber-400/50'
+                            : sub.ups === 1
+                            ? 'bg-sky-400/10 text-sky-200 border-sky-400/40'
+                            : 'bg-stone-800/60 text-stone-400 border-stone-700/60'
+                        }`}
+                        title={`${sub.ups} ${sub.ups === 1 ? 'up' : 'ups'} neste sub-atributo`}
                       >
-                        {([1, 2] as const).map((box) => {
-                          const checked = sub.ups >= box;
-                          const target = sub.ups === box ? box - 1 : box;
-                          const blocked = !checked && othersUsed + target > totalUps;
-                          return (
-                            <button
-                              key={box}
-                              type="button"
-                              onClick={() => toggleUp(idx, box)}
-                              disabled={blocked}
-                              aria-pressed={checked}
-                              title={
-                                blocked
-                                  ? `Sem ups sobrando (${totalUps} no total)`
-                                  : checked
-                                  ? `Desmarcar up ${box}`
-                                  : `Marcar up ${box}`
-                              }
-                              className={`w-5 h-5 rounded-[5px] border-2 flex items-center justify-center cursor-pointer disabled:cursor-not-allowed ${
-                                checked
-                                  ? 'bg-amber-400 border-amber-300 shadow-[0_0_8px_rgb(240_193_75/0.45)]'
-                                  : blocked
-                                  ? 'border-stone-800 bg-stone-900/40 opacity-40'
-                                  : 'border-stone-600 bg-stone-900 hover:border-amber-400/70'
-                              }`}
-                            >
-                              {checked && (
-                                <svg viewBox="0 0 12 12" className="w-3 h-3" aria-hidden="true">
-                                  <path d="M2.5 6.5 5 9l4.5-6" fill="none" stroke="#0a1022" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                </svg>
-                              )}
-                            </button>
-                          );
-                        })}
-                        <span className="w-6 text-[11px] font-mono font-bold text-stone-400 text-center">+{sub.ups}</span>
-                      </div>
+                        +{sub.ups}
+                      </span>
 
                       <div className="min-w-[4.75rem] bg-stone-900/90 border border-stone-700/80 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-amber-300 text-right select-none shadow-inner">
                         +{fixedVal}{sub.unit}
