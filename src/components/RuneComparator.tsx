@@ -108,7 +108,7 @@ const withSubStatValues = (rune: ConfigurableRune): ConfigurableRune => ({
 const usedUps = (subStats: SubStatEntry[]) => subStats.reduce((acc, s) => acc + s.ups, 0);
 
 export const RuneComparator: React.FC = () => {
-  // Runa 1 (Equipada / Atual) - T4 Épica (3 melhorias: 1º slot +2, 2º slot +1, 3º slot +0)
+  // Runa 1 - T4 Épica (3 melhorias: 1º slot +2, 2º slot +1, 3º slot +0)
   // Sub-atributos não duplicam o atributo principal ('Ataque Especial')
   const [rune1, setRune1] = useState<ConfigurableRune>(() => ({
     tier: 'T4',
@@ -185,7 +185,7 @@ export const RuneComparator: React.FC = () => {
     runeIndex: 1 | 2
   ) => {
     const isRune1 = runeIndex === 1;
-    const label = isRune1 ? 'Runa 1 (Equipada / Atual)' : 'Runa 2 (Nova / Mochila)';
+    const label = isRune1 ? 'Runa 1' : 'Runa 2';
     const primaryShapeStats = SHAPE_DATA[rune.shape].primaryStats.map((p) => p.stat);
 
     const addSubStat = () => {
