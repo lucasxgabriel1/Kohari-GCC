@@ -17,13 +17,13 @@ export const StatRuneSection: React.FC = () => {
   const subNavItems = [
     {
       id: 'compare' as StatSubTab,
-      label: 'Comparar Runas',
-      sublabel: 'Runa A contra runa B',
+      label: 'Comparar runas',
+      sublabel: 'Runa 1 contra runa 2',
       icon: Scale,
     },
     {
       id: 'substats' as StatSubTab,
-      label: 'Sub-atributos',
+      label: 'Subatributos',
       sublabel: 'Chance de god-roll',
       icon: Target,
     },
@@ -39,7 +39,7 @@ export const StatRuneSection: React.FC = () => {
         <div className="min-w-0">
           <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">Runa de atributo</h2>
           <p className="text-sm text-stone-400 mt-0.5">
-            Tier T1 a T5, raridade, formato e fortalecimento de +0 a +9.
+            Tiers T1 a T5, raridade, formato e fortalecimento de +0 a +9.
           </p>
         </div>
       </div>

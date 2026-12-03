@@ -1,3 +1,4 @@
+import { formatNumberBR } from '../utils/runeMath';
 import React, { useState } from 'react';
 import {
   Sparkles,
@@ -317,7 +318,7 @@ export const RuneComparator: React.FC = () => {
             >
               {(['Normal', 'Rara', 'Épica', 'Lendária'] as RuneRank[]).map((r) => (
                 <option key={r} value={r}>
-                  {r === 'Normal' ? 'Comum / Normal' : r}
+                  {r === 'Normal' ? 'Normal' : r}
                 </option>
               ))}
             </select>
@@ -348,11 +349,11 @@ export const RuneComparator: React.FC = () => {
           </div>
         </div>
 
-        {/* 2. Atributo Principal (Valor Fixo Oficial) */}
+        {/* 2. Atributo Principal (Valor fixo oficial) */}
         <div className="space-y-1.5 bg-stone-950/70 p-3 rounded-xl border border-stone-800">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-stone-300">Atributo Principal:</span>
-            <span className="text-[10px] text-stone-500 font-medium">Valor Fixo Oficial</span>
+            <span className="font-semibold text-stone-300">Atributo principal:</span>
+            <span className="text-[10px] text-stone-500 font-medium">Valor fixo oficial</span>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-0.5">
@@ -387,7 +388,7 @@ export const RuneComparator: React.FC = () => {
             <div className="flex items-center gap-1.5 flex-wrap">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
               <span className="font-semibold text-stone-300">
-                Sub-Atributos ({rune.subStats.length}/3):
+                Subatributos ({rune.subStats.length}/3):
               </span>
             </div>
             {rune.subStats.length < 3 && (
@@ -404,7 +405,7 @@ export const RuneComparator: React.FC = () => {
 
           {/* Atalhos com as distribuições possíveis da raridade */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-stone-400">Combinações da {rune.rank === 'Normal' ? 'Comum' : rune.rank}:</span>
+            <span className="text-[11px] text-stone-400">Combinações da runa {rune.rank}:</span>
             {RANK_UP_PRESETS[rune.rank].map((preset) => {
               const active = isPresetActive(preset);
               return (
@@ -433,7 +434,7 @@ export const RuneComparator: React.FC = () => {
 
           {rune.subStats.length === 0 ? (
             <div className="p-3 text-center rounded-xl bg-stone-950/40 border border-dashed border-stone-800 text-xs text-stone-500">
-              Nenhum sub-atributo ativo. Clique em "Adicionar" acima.
+              Nenhum subatributo. Clique em "Adicionar" acima.
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -460,9 +461,9 @@ export const RuneComparator: React.FC = () => {
 
                         let tag = '';
                         if (isPrimary) {
-                          tag = ' (Atributo Principal)';
+                          tag = ' (atributo principal)';
                         } else if (isSelectedElsewhere) {
-                          tag = ' (Já selecionado)';
+                          tag = ' (já selecionado)';
                         }
 
                         return (
@@ -493,14 +494,14 @@ export const RuneComparator: React.FC = () => {
                       </span>
 
                       <div className="min-w-[4.75rem] bg-stone-900/90 border border-stone-700/80 rounded-lg px-2.5 py-1 text-xs font-mono font-bold text-amber-300 text-right select-none shadow-inner">
-                        +{fixedVal}{sub.unit}
+                        +{formatNumberBR(fixedVal)}{sub.unit}
                       </div>
 
                       <button
                         type="button"
                         onClick={() => removeSubStat(idx)}
                         className="p-1 rounded-md text-stone-500 hover:text-red-400 hover:bg-red-950/40 transition-colors"
-                        title="Remover este sub-atributo"
+                        title="Remover este subatributo"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -522,10 +523,10 @@ export const RuneComparator: React.FC = () => {
         <div className="flex items-center justify-between px-1">
           <h4 className="text-sm font-bold text-stone-200 flex items-center gap-2">
             <Info className="w-4 h-4 text-amber-400" />
-            Configuradores Interativos das Runas
+            Configure as runas
           </h4>
           <span className="text-xs text-stone-400">
-            Ajuste tiers, refinos e sub-atributos
+            Ajuste tier, raridade, formato e subatributos
           </span>
         </div>
 

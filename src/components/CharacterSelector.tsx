@@ -42,7 +42,7 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
           {/* A imagem em alta definição */}
           <img
             src="/assets/aistudio/personagens_grade.png"
-            alt="Seleção de Personagens Grand Chase"
+            alt="Seleção de personagens do Grand Chase"
             className="w-full h-full block pointer-events-none"
           />
 

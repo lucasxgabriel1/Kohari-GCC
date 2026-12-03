@@ -822,7 +822,7 @@ export const BASE_ENHANCE_STEPS: EnhanceLevelStep[] = [
     darkStonesCost: 10,
     gpCost: 12000,
     unlocksSubStat: true,
-    description: 'Desbloqueia ou aprimora o 1º Sub-Atributo!',
+    description: 'Desbloqueia ou aprimora o 1º subatributo!',
   },
   {
     fromLevel: 3,
@@ -858,7 +858,7 @@ export const BASE_ENHANCE_STEPS: EnhanceLevelStep[] = [
     darkStonesCost: 32,
     gpCost: 35000,
     unlocksSubStat: true,
-    description: 'Risco de voltar para +4 se falhar! Desbloqueia o 2º Sub-Atributo.',
+    description: 'Risco de voltar para +4 se falhar! Desbloqueia o 2º subatributo.',
   },
   {
     fromLevel: 6,
@@ -894,7 +894,7 @@ export const BASE_ENHANCE_STEPS: EnhanceLevelStep[] = [
     darkStonesCost: 90,
     gpCost: 110000,
     unlocksSubStat: true,
-    description: 'Nível Máximo! Atinge o potencial pleno e 3º Sub-Atributo no ápice.',
+    description: 'Nível máximo! Atinge o potencial pleno, com o 3º subatributo no ápice.',
   },
 ];
 

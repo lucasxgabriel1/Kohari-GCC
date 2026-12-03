@@ -25,7 +25,7 @@ const SLOTS: {
     id: 'stat',
     label: 'Runa de atributo',
     short: 'Atributo',
-    hint: 'Comparar runas e sub-atributos',
+    hint: 'Comparar runas e subatributos',
     icon: 'stat',
   },
   {
