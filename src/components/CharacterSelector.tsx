@@ -6,11 +6,17 @@ import { Target } from 'lucide-react';
 interface CharacterSelectorProps {
   selectedCharId: string;
   onSelectChar: (charId: string) => void;
+  /** Personagens marcados com um ponto dourado (ex: com status registrado) */
+  markedIds?: Set<string>;
+  /** Texto da dica do ponto dourado */
+  markedHint?: string;
 }
 
 export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
   selectedCharId,
   onSelectChar,
+  markedIds,
+  markedHint,
 }) => {
   const currentChar = useMemo(() => {
     return GC_CHARACTERS.find((c) => c.id === selectedCharId) || GC_CHARACTERS[22];
@@ -62,7 +68,7 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
                   onSelectChar(char.id);
                   sounds.playClick();
                 }}
-                title={char.displayName || char.name}
+                title={`${char.displayName || char.name}${markedIds?.has(char.id) && markedHint ? ` · ${markedHint}` : ''}`}
                 style={{
                   left: `${leftPct}%`,
                   top: `${topPct}%`,
@@ -82,6 +88,13 @@ export const CharacterSelector: React.FC<CharacterSelectorProps> = ({
                       ✓
                     </div>
                   </div>
+                )}
+                {/* Marcação (ex: status registrado) */}
+                {markedIds?.has(char.id) && !isSelected && (
+                  <span
+                    className="absolute bottom-1.5 right-1.5 z-20 w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-stone-950 pointer-events-none"
+                    aria-label={markedHint}
+                  />
                 )}
               </button>
             );
