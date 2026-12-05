@@ -3,7 +3,7 @@
  * Usa Tesseract.js rodando no próprio navegador (arquivos em /ocr, sem servidor externo).
  */
 
-export type StatKey = 'ataque' | 'chanceCritico' | 'danoCritico' | 'ataqueEspecial' | 'danoCostas';
+export type StatKey = 'ataque' | 'chanceCritico' | 'danoCritico' | 'ataqueEspecial' | 'danoCostas' | 'recuperacaoMp';
 
 export interface StatDef {
   key: StatKey;
@@ -12,13 +12,14 @@ export interface StatDef {
   isPercent: boolean | 'auto';
 }
 
-/** Os 5 status acompanhados, na ordem em que aparecem na tela */
+/** Os status acompanhados, na ordem em que aparecem na tela */
 export const TRACKED_STATS: StatDef[] = [
   { key: 'ataque', label: 'Ataque', isPercent: false },
   { key: 'chanceCritico', label: 'Chance de Crítico', isPercent: true },
   { key: 'danoCritico', label: 'Dano Crítico', isPercent: true },
   { key: 'ataqueEspecial', label: 'Ataque Especial', isPercent: false },
   { key: 'danoCostas', label: 'Dano pelas Costas', isPercent: 'auto' },
+  { key: 'recuperacaoMp', label: 'Recuperação de MP/AP', isPercent: true },
 ];
 
 export type StatValues = Partial<Record<StatKey, number>>;
@@ -61,6 +62,8 @@ const PATTERNS: Record<StatKey, RegExp> = {
   // "Dano Crítico", mas não "Redução de Dano Crítico Recebido"
   danoCritico: new RegExp(`(?<!de\\s)dano\\s+critico(?!\\s+rec)\\W*${NUM}`),
   danoCostas: new RegExp(`dano\\s+pelas\\s+costas\\W*${NUM}`),
+  // o OCR costuma juntar as palavras: "RecuperaçãodeMP/AP 14257%"
+  recuperacaoMp: new RegExp(`recuperacao\\s*de\\s*mp(?:\\s*\\/\\s*ap)?\\W*${NUM}`),
 };
 
 export function parseStatusText(text: string): { values: StatValues; units: StatUnits } {

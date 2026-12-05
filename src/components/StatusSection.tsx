@@ -201,7 +201,7 @@ export const StatusSection: React.FC = () => {
         {registeredCount === 0 ? (
           <p className="text-sm text-stone-400">Cole a print de pelo menos um personagem para ver a média.</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {averages.map(({ def, avg, count, pct }) => (
               <div key={def.key} className="rounded-xl bg-stone-950/70 border border-stone-800 px-3 py-3">
                 <p className="text-xs text-stone-400">{def.label}</p>
