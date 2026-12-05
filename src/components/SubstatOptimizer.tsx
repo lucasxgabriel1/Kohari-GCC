@@ -1,3 +1,4 @@
+import { formatNumberBR } from '../utils/runeMath';
 import React, { useState } from 'react';
 import {
   POSSIBLE_SUBSTATS,
@@ -48,10 +49,10 @@ export const SubstatOptimizer: React.FC = () => {
       <div className="bg-stone-900/60 p-5 rounded-2xl border border-stone-800">
         <h3 className="text-base font-bold text-stone-100 flex items-center gap-2">
           <Crosshair className="w-5 h-5 text-amber-400" />
-          Guia de Sub-Atributos & Otimizador de "God-Roll"
+          Guia de subatributos e otimizador de god-roll
         </h3>
         <p className="text-xs text-stone-400 mt-1">
-          Entenda a importância de cada atributo, os valores máximos obtidos por Tier e como calcular a probabilidade de completar uma runa perfeita para o meta de Harrier e Raids.
+          Entenda a importância de cada atributo, os valores máximos de cada tier e como calcular a probabilidade de completar uma runa perfeita para o meta de Harrier e raids.
         </p>
       </div>
 
@@ -61,7 +62,7 @@ export const SubstatOptimizer: React.FC = () => {
           <div>
             <h4 className="text-sm font-bold text-stone-100 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              Calculadora de Rolagem nos Níveis +3, +6 e +9
+              Calculadora de rolagem nos níveis +3, +6 e +9
             </h4>
             <p className="text-xs text-stone-400 mt-0.5">
               Sua runa já possui alguns atributos? Calcule as chances dos próximos slots desbloqueados virem perfeitos:
@@ -89,7 +90,7 @@ export const SubstatOptimizer: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div className="bg-stone-950/70 p-3.5 rounded-xl border border-stone-800 space-y-2 text-xs">
             <label className="text-stone-300 font-bold block">
-              Quantos Sub-Atributos a Runa já tem liberados?
+              Quantos subatributos a runa já tem liberados?
             </label>
             <div className="flex gap-2">
               {[0, 1, 2].map((slots) => (
@@ -105,18 +106,18 @@ export const SubstatOptimizer: React.FC = () => {
                       : 'bg-stone-900 text-stone-400 border-stone-800'
                   }`}
                 >
-                  {slots === 0 ? '0 (Nível +0)' : slots === 1 ? '1 (+3)' : '2 (+6)'}
+                  {slots === 0 ? '0 (+0)' : slots === 1 ? '1 (+3)' : '2 (+6)'}
                 </button>
               ))}
             </div>
             <p className="text-[11px] text-stone-400">
-              Restam <strong>{remainingSlots}</strong> slot(s) a desbloquear no fortalecimento.
+              {remainingSlots === 1 ? 'Resta' : 'Restam'} <strong>{remainingSlots}</strong> {remainingSlots === 1 ? 'slot' : 'slots'} para desbloquear no fortalecimento.
             </p>
           </div>
 
           <div className="bg-stone-950/70 p-3.5 rounded-xl border border-stone-800 space-y-2 text-xs">
             <label className="text-stone-300 font-bold block">
-              Quantos desses atributos atuais já são META (Crítico / Harrier)?
+              Quantos desses atributos já são meta (Crítico / Harrier)?
             </label>
             <div className="flex gap-2">
               {Array.from({ length: currentSlotsFilled + 1 }).map((_, idx) => (
@@ -129,7 +130,7 @@ export const SubstatOptimizer: React.FC = () => {
                       : 'bg-stone-900 text-stone-400 border-stone-800'
                   }`}
                 >
-                  {idx} {idx === 1 ? 'Meta' : 'Metas'}
+                  {idx} {idx === 1 ? 'meta' : 'metas'}
                 </button>
               ))}
             </div>
@@ -143,26 +144,26 @@ export const SubstatOptimizer: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
           <div className="p-4 rounded-xl bg-gradient-to-br from-stone-950 to-amber-950/30 border border-amber-500/30 space-y-1">
             <span className="text-xs text-stone-400 uppercase font-semibold">
-              Chance do Próximo Slot vir com Atributo META:
+              Chance de o próximo slot vir com atributo meta:
             </span>
             <div className="text-3xl font-black text-amber-300 font-mono">
-              {nextSlotMetaChance.toFixed(1)}%
+              {formatNumberBR(nextSlotMetaChance, 1, 1)}%
             </div>
             <span className="text-[11px] text-stone-400">
-              Aproximadamente 1 em {nextSlotMetaChance > 0 ? (100 / nextSlotMetaChance).toFixed(1) : '∞'} tentativas.
+              Aproximadamente 1 em {nextSlotMetaChance > 0 ? formatNumberBR(100 / nextSlotMetaChance, 1) : '∞'} tentativas.
             </span>
           </div>
 
           <div className="p-4 rounded-xl bg-gradient-to-br from-stone-950 to-purple-950/30 border border-purple-500/30 space-y-1">
             <span className="text-xs text-stone-400 uppercase font-semibold">
-              Chance de TODOS os Slots restantes serem META (God-Roll):
+              Chance de todos os slots restantes serem meta (god-roll):
             </span>
             <div className="text-3xl font-black text-purple-300 font-mono">
-              {allMetaChancePercent.toFixed(2)}%
+              {formatNumberBR(allMetaChancePercent, 2, 2)}%
             </div>
             <span className="text-[11px] text-stone-400">
               {allMetaChancePercent > 0
-                ? `1 em ${Math.round(100 / allMetaChancePercent)} runas chegam ao ápice`
+                ? `1 em cada ${Math.round(100 / allMetaChancePercent)} runas chega ao ápice`
                 : 'Impossível com a configuração atual'}
             </span>
           </div>
@@ -174,7 +175,7 @@ export const SubstatOptimizer: React.FC = () => {
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-bold text-stone-100 flex items-center gap-2">
             <Award className="w-4 h-4 text-amber-400" />
-            Tabela de Atributos & Variação por Tier ({selectedTier})
+            Tabela de atributos e variação por tier ({selectedTier})
           </h4>
           <span className="text-xs text-stone-400">
             Fator de escala do tier: <strong>{tData.baseMainStatT5Factor * 100}%</strong>
@@ -185,9 +186,9 @@ export const SubstatOptimizer: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-stone-950 text-stone-400 uppercase tracking-wider text-[11px] border-b border-stone-800">
               <tr>
-                <th className="py-3 px-3">Sub-Atributo</th>
+                <th className="py-3 px-3">Subatributo</th>
                 <th className="py-3 px-3">Categoria</th>
-                <th className="py-3 px-3">Prioridade Meta</th>
+                <th className="py-3 px-3">Prioridade meta</th>
                 <th className="py-3 px-3 text-amber-400">Variação no {selectedTier}</th>
                 <th className="py-3 px-3 text-stone-400">Recomendação no GC</th>
               </tr>
@@ -195,10 +196,10 @@ export const SubstatOptimizer: React.FC = () => {
             <tbody className="divide-y divide-stone-800/60 font-mono">
               {POSSIBLE_SUBSTATS.map((sub) => {
                 const minVal = sub.unit === '%'
-                  ? (sub.minValT5 * tData.baseMainStatT5Factor).toFixed(1)
+                  ? formatNumberBR(sub.minValT5 * tData.baseMainStatT5Factor, 1, 1)
                   : Math.round(sub.minValT5 * tData.baseMainStatT5Factor);
                 const maxVal = sub.unit === '%'
-                  ? (sub.maxValT5 * tData.baseMainStatT5Factor).toFixed(1)
+                  ? formatNumberBR(sub.maxValT5 * tData.baseMainStatT5Factor, 1, 1)
                   : Math.round(sub.maxValT5 * tData.baseMainStatT5Factor);
 
                 return (
@@ -228,10 +229,10 @@ export const SubstatOptimizer: React.FC = () => {
                     <td className="py-2.5 px-3 font-sans">
                       {sub.isMeta ? (
                         <span className="font-bold text-amber-300 flex items-center gap-1">
-                          <CheckCircle className="w-3.5 h-3.5" /> Altíssima (Prioridade 1)
+                          <CheckCircle className="w-3.5 h-3.5" /> Altíssima (prioridade 1)
                         </span>
                       ) : (
-                        <span className="text-stone-400">Secundária / Situação</span>
+                        <span className="text-stone-400">Secundária / situacional</span>
                       )}
                     </td>
                     <td className="py-2.5 px-3 font-bold text-amber-300 font-mono">
@@ -248,7 +249,7 @@ export const SubstatOptimizer: React.FC = () => {
                         ? 'Excelente para classes dependentes de skills de 4ª barra.'
                         : sub.id === 'mp_recovery'
                         ? 'Ótimo para manter rotação ininterrupta de habilidades.'
-                        : 'Útil para fechamento de Total Attack e sobrevivência.'}
+                        : 'Útil para fechar o Total Attack e para sobreviver.'}
                     </td>
                   </tr>
                 );
@@ -262,13 +263,13 @@ export const SubstatOptimizer: React.FC = () => {
       <div className="bg-stone-900/60 p-5 rounded-2xl border border-stone-800 space-y-4">
         <h4 className="text-sm font-bold text-stone-100 flex items-center gap-2">
           <BookOpen className="w-4 h-4 text-amber-400" />
-          Setup Recomendado dos 5 Formatos de Runas
+          Configuração recomendada dos 5 formatos de runa
         </h4>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
           <div className="p-3.5 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-stone-200">
-              <span>Slot 1: Runa Círculo</span>
+              <span>Slot 1: runa Círculo</span>
               <span className="text-rose-400">Ataque (100%)</span>
             </div>
             <p className="text-stone-400 text-[11px]">
@@ -278,8 +279,8 @@ export const SubstatOptimizer: React.FC = () => {
 
           <div className="p-3.5 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-stone-200">
-              <span>Slot 2: Runa Triângulo</span>
-              <span className="text-amber-400">5 Atributos</span>
+              <span>Slot 2: runa Triângulo</span>
+              <span className="text-amber-400">5 atributos</span>
             </div>
             <p className="text-stone-400 text-[11px]">
               Ataque, Defesa, HP, Ataque Especial e Defesa Especial.
@@ -288,8 +289,8 @@ export const SubstatOptimizer: React.FC = () => {
 
           <div className="p-3.5 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-stone-200">
-              <span>Slot 3: Runa Quadrado</span>
-              <span className="text-sky-400">6 Atributos</span>
+              <span>Slot 3: runa Quadrado</span>
+              <span className="text-sky-400">6 atributos</span>
             </div>
             <p className="text-stone-400 text-[11px]">
               Ataque, Defesa, HP, Recuperação de MP/AP, Recuperação de HP e Resistência a Contaminação.
@@ -298,8 +299,8 @@ export const SubstatOptimizer: React.FC = () => {
 
           <div className="p-3.5 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-stone-200">
-              <span>Slot 4: Runa Pentágono</span>
-              <span className="text-emerald-400">6 Atributos</span>
+              <span>Slot 4: runa Pentágono</span>
+              <span className="text-emerald-400">6 atributos</span>
             </div>
             <p className="text-stone-400 text-[11px]">
               Ataque, Defesa, HP, Chance de Crítico, Dano Crítico e Resistência a Contaminação.
@@ -308,8 +309,8 @@ export const SubstatOptimizer: React.FC = () => {
 
           <div className="p-3.5 rounded-xl bg-stone-950/70 border border-stone-800 space-y-2">
             <div className="flex items-center justify-between font-bold text-stone-200">
-              <span>Slot 5: Runa Hexágono</span>
-              <span className="text-purple-400">3 Atributos</span>
+              <span>Slot 5: runa Hexágono</span>
+              <span className="text-purple-400">3 atributos</span>
             </div>
             <p className="text-stone-400 text-[11px]">
               Redução Custo de MP/AP no Contra-Ataque, Dano Crítico Recebido (-) e Resistência a Contaminação.
@@ -318,11 +319,11 @@ export const SubstatOptimizer: React.FC = () => {
 
           <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30 space-y-2">
             <div className="flex items-center justify-between font-bold text-amber-300">
-              <span>Runa de Habilidade</span>
+              <span>Runa de habilidade</span>
               <span className="text-red-400">Vermelha (Dano)</span>
             </div>
             <p className="text-amber-200/80 text-[11px]">
-              Runa Vermelha Lendária concede +12% de Dano em todas as habilidades, sendo o maior multiplicador isolado do jogo.
+              A runa vermelha lendária concede +12% de dano em todas as habilidades, sendo o maior multiplicador isolado do jogo.
             </p>
           </div>
         </div>
