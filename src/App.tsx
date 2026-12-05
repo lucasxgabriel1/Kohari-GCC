@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { SkillRuneSection } from './components/SkillRuneSection';
 import { StatRuneSection } from './components/StatRuneSection';
 import { GuidesSection } from './components/GuidesSection';
-import { BookOpen } from 'lucide-react';
+import { StatusSection } from './components/StatusSection';
+import { BookOpen, BarChart3 } from 'lucide-react';
 import { RuneIcon } from './components/RuneIcon';
 
-export type MainRuneSlot = 'skill' | 'stat' | 'guides';
+export type MainRuneSlot = 'skill' | 'stat' | 'status' | 'guides';
 
 const SLOTS: {
   id: MainRuneSlot;
@@ -29,6 +30,12 @@ const SLOTS: {
     icon: 'stat',
   },
   {
+    id: 'status',
+    label: 'Status',
+    short: 'Status',
+    hint: 'Status atual do personagem',
+  },
+  {
     id: 'guides',
     label: 'Guias',
     short: 'Guias',
@@ -38,7 +45,7 @@ const SLOTS: {
 
 const readSlotFromHash = (): MainRuneSlot => {
   const h = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
-  return h === 'stat' || h === 'guides' || h === 'skill' ? h : 'skill';
+  return h === 'stat' || h === 'guides' || h === 'skill' || h === 'status' ? h : 'skill';
 };
 
 export default function App() {
@@ -94,7 +101,7 @@ export default function App() {
           {/* Navegação principal */}
           <nav
             aria-label="Seções"
-            className="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-stone-900/80 border border-stone-800 lg:ml-auto w-full lg:w-auto"
+            className="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-stone-900/80 border border-stone-800 lg:ml-auto w-full lg:w-auto"
           >
             {SLOTS.map((slot) => {
               const active = selectedSlot === slot.id;
@@ -103,7 +110,7 @@ export default function App() {
                   key={slot.id}
                   onClick={() => selectSlot(slot.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`group flex items-center gap-2.5 rounded-xl px-2.5 sm:px-3.5 py-2 text-center sm:text-left justify-center sm:justify-start cursor-pointer min-h-11 ${
+                  className={`group flex items-center gap-2.5 rounded-xl px-1 sm:px-3.5 py-2 text-center sm:text-left justify-center sm:justify-start cursor-pointer min-h-11 ${
                     active
                       ? 'bg-gradient-to-b from-stone-700 to-stone-800 text-amber-200 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_0_1px_rgb(240_193_75/0.45)]'
                       : 'text-stone-400 hover:text-stone-100 hover:bg-stone-800/70'
@@ -121,11 +128,15 @@ export default function App() {
                     {slot.icon ? (
                       <RuneIcon variant={slot.icon} className="w-full h-full" />
                     ) : (
-                      <BookOpen className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
+                      slot.id === 'status' ? (
+                        <BarChart3 className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
+                      ) : (
+                        <BookOpen className={`w-4 h-4 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
+                      )
                     )}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-bold truncate">
+                    <span className="block text-xs sm:text-sm font-bold truncate">
                       <span className="sm:hidden">{slot.short}</span>
                       <span className="hidden sm:inline">{slot.label}</span>
                     </span>
@@ -143,6 +154,8 @@ export default function App() {
           <SkillRuneSection />
         ) : selectedSlot === 'stat' ? (
           <StatRuneSection />
+        ) : selectedSlot === 'status' ? (
+          <StatusSection />
         ) : (
           <GuidesSection />
         )}
