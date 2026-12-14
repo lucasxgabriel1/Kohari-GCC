@@ -15,7 +15,7 @@ const SLOTS: {
   icon?: 'skill' | 'stat';
 }[] = [
   { id: 'skill', label: 'Runa de habilidade', hint: 'Chance de completar a runa', icon: 'skill' },
-  { id: 'stat', label: 'Runa de atributo', hint: 'Comparar runas e subatributos', icon: 'stat' },
+  { id: 'stat', label: 'Runa de atributo', hint: 'Comparar duas runas', icon: 'stat' },
   { id: 'status', label: 'Status', hint: 'Status de cada personagem' },
   { id: 'guides', label: 'Guias', hint: 'Runas recomendadas por classe' },
 ];
