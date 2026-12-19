@@ -1,9 +1,18 @@
 /**
- * Leitura dos status a partir de uma print da janela "Status" do Grand Chase Classic.
+ * Leitura de prints do Grand Chase Classic:
+ * - janela "Status" (valores do personagem)
+ * - tela de runas, cuja tabela tem as colunas total | Atributos de Runas | Alteração de Valor
  * Usa Tesseract.js rodando no próprio navegador (arquivos em /ocr, sem servidor externo).
  */
 
-export type StatKey = 'ataque' | 'chanceCritico' | 'danoCritico' | 'ataqueEspecial' | 'danoCostas' | 'recuperacaoMp';
+export type StatKey =
+  | 'ataqueTotal'
+  | 'ataque'
+  | 'chanceCritico'
+  | 'danoCritico'
+  | 'ataqueEspecial'
+  | 'danoCostas'
+  | 'recuperacaoMp';
 
 export interface StatDef {
   key: StatKey;
@@ -12,19 +21,47 @@ export interface StatDef {
   isPercent: boolean | 'auto';
 }
 
-/** Os status acompanhados, na ordem em que aparecem na tela */
+const DEFS: Record<StatKey, StatDef> = {
+  ataqueTotal: { key: 'ataqueTotal', label: 'Ataque Total', isPercent: false },
+  ataque: { key: 'ataque', label: 'Ataque', isPercent: false },
+  chanceCritico: { key: 'chanceCritico', label: 'Chance de Crítico', isPercent: true },
+  danoCritico: { key: 'danoCritico', label: 'Dano Crítico', isPercent: true },
+  ataqueEspecial: { key: 'ataqueEspecial', label: 'Ataque Especial', isPercent: false },
+  danoCostas: { key: 'danoCostas', label: 'Dano pelas Costas', isPercent: 'auto' },
+  recuperacaoMp: { key: 'recuperacaoMp', label: 'Recuperação de MP/AP', isPercent: true },
+};
+
+/** Status mostrados na aba Status, na ordem da tela (o Ataque Total é guardado à parte, para o ranking) */
 export const TRACKED_STATS: StatDef[] = [
-  { key: 'ataque', label: 'Ataque', isPercent: false },
-  { key: 'chanceCritico', label: 'Chance de Crítico', isPercent: true },
-  { key: 'danoCritico', label: 'Dano Crítico', isPercent: true },
-  { key: 'ataqueEspecial', label: 'Ataque Especial', isPercent: false },
-  { key: 'danoCostas', label: 'Dano pelas Costas', isPercent: 'auto' },
-  { key: 'recuperacaoMp', label: 'Recuperação de MP/AP', isPercent: true },
+  DEFS.ataque,
+  DEFS.chanceCritico,
+  DEFS.danoCritico,
+  DEFS.ataqueEspecial,
+  DEFS.danoCostas,
+  DEFS.recuperacaoMp,
 ];
+
+/** Bônus das runas mostrados (coluna "Atributos de Runas" da tela de runas) */
+export const RUNE_STATS: StatDef[] = [
+  DEFS.ataqueTotal,
+  DEFS.ataque,
+  DEFS.ataqueEspecial,
+  DEFS.chanceCritico,
+  DEFS.danoCritico,
+  DEFS.danoCostas,
+  DEFS.recuperacaoMp,
+];
+
+export const statDef = (key: StatKey) => DEFS[key];
 
 export type StatValues = Partial<Record<StatKey, number>>;
 /** Quais valores foram lidos como porcentagem (para os status 'auto') */
 export type StatUnits = Partial<Record<StatKey, boolean>>;
+
+export interface ParsedPrint {
+  values: StatValues;
+  units: StatUnits;
+}
 
 // ---------------------------------------------------------------------------
 // Parser (texto do OCR -> números)
@@ -33,12 +70,12 @@ export type StatUnits = Partial<Record<StatKey, boolean>>;
 const normalize = (s: string) =>
   s
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
 /**
  * Converte o número lido em valor. Porcentagens do jogo sempre têm 2 casas
- * decimais, então "10955%" vira 109,55 e "1097 42%" vira 1097,42.
+ * decimais, então "10955%" vira 109,55, "115%" vira 1,15 e "1097 42%" vira 1097,42.
  */
 function toNumber(raw: string, isPercent: boolean): number | undefined {
   const digitsOnly = raw.replace(/[^\d]/g, '');
@@ -50,47 +87,90 @@ function toNumber(raw: string, isPercent: boolean): number | undefined {
   return Number(digitsOnly);
 }
 
-// Cada padrão captura o número logo depois do nome do status.
-// O grupo aceita dígitos com ponto, vírgula ou espaço no meio (erros comuns do OCR).
-const NUM = '(\\d[\\d.,]*(?:\\s\\d{2})?)\\s*(%?)';
+// Um número: dígitos com ponto/vírgula no meio; aceita "1097 42%" (espaço no lugar do ponto)
+// só quando o que vem depois é "%", para não juntar duas colunas ("46691 4607").
+const NUM = '(\\d[\\d.,]*(?:\\s\\d{2}(?=\\s*%))?)\\s*(%?)';
+// Entre o nome e o número, ou entre duas colunas: só símbolos/espaços (sem letras nem dígitos)
+const GAP = '[^\\da-z\\n]{0,6}';
 
-const PATTERNS: Record<StatKey, RegExp> = {
-  ataqueEspecial: new RegExp(`ataque\\s+especial\\W*${NUM}`),
+// Nome de cada status (sem o número)
+const LABELS: Record<StatKey, string> = {
+  // o OCR às vezes troca letras de "Total" e põe lixo antes do número ("Ataque Total %Z 1720840")
+  ataqueTotal: 'ataque\\s+t[eoa]tal[^\\d\\n]{0,8}?',
+  ataqueEspecial: 'ataque\\s+especial',
   // "Ataque" sozinho: não pode ser "Ataque Total" nem "Ataque Especial"
-  ataque: new RegExp(`(?:^|[^a-z])ataque(?!\\s*(?:total|especial))\\W*${NUM}`),
-  chanceCritico: new RegExp(`chance\\s+de\\s+critico\\W*${NUM}`),
+  ataque: '(?:^|[^a-z])ataque(?!\\s*[a-z])',
+  chanceCritico: 'chance\\s+de\\s+critico',
   // "Dano Crítico", mas não "Redução de Dano Crítico Recebido"
-  danoCritico: new RegExp(`(?<!de\\s)dano\\s+critico(?!\\s+rec)\\W*${NUM}`),
-  danoCostas: new RegExp(`dano\\s+pelas\\s+costas\\W*${NUM}`),
+  danoCritico: '(?<!de\\s)dano\\s+critico(?!\\s+rec)',
+  danoCostas: 'dano\\s+pelas\\s+costas',
   // o OCR costuma juntar as palavras: "RecuperaçãodeMP/AP 14257%"
-  recuperacaoMp: new RegExp(`recuperacao\\s*de\\s*mp(?:\\s*\\/\\s*ap)?\\W*${NUM}`),
+  recuperacaoMp: 'recuperacao\\s*de\\s*mp(?:\\s*\\/\\s*ap)?',
 };
 
-export function parseStatusText(text: string): { values: StatValues; units: StatUnits } {
-  const result: StatValues = {};
+const FIRST_COLUMN = Object.fromEntries(
+  Object.entries(LABELS).map(([k, label]) => [k, new RegExp(`${label}${GAP}${NUM}`)])
+) as Record<StatKey, RegExp>;
+
+const SECOND_COLUMN = Object.fromEntries(
+  Object.entries(LABELS).map(([k, label]) => [k, new RegExp(`${label}${GAP}${NUM}${GAP}${NUM}`)])
+) as Record<StatKey, RegExp>;
+
+function parseWith(text: string, keys: StatKey[], column: 1 | 2): ParsedPrint {
+  const values: StatValues = {};
   const units: StatUnits = {};
   const lines = normalize(text).split(/\r?\n/);
-  for (const def of TRACKED_STATS) {
+  for (const key of keys) {
+    const def = DEFS[key];
+    const re = column === 1 ? FIRST_COLUMN[key] : SECOND_COLUMN[key];
     for (const line of lines) {
-      const m = PATTERNS[def.key].exec(line);
-      if (m) {
-        const pct = def.isPercent === 'auto' ? m[2] === '%' : def.isPercent;
-        const value = toNumber(m[1], pct);
-        if (value !== undefined && !Number.isNaN(value)) {
-          result[def.key] = value;
-          units[def.key] = pct;
-          break;
-        }
+      const m = re.exec(line);
+      if (!m) continue;
+      const raw = column === 1 ? m[1] : m[3];
+      const pctMark = column === 1 ? m[2] : m[4];
+      const pct = def.isPercent === 'auto' ? pctMark === '%' : def.isPercent;
+      const value = toNumber(raw, pct);
+      if (value !== undefined && !Number.isNaN(value)) {
+        values[key] = value;
+        units[key] = pct;
+        break;
       }
     }
   }
-  return { values: result, units };
+  return { values, units };
+}
+
+/** Janela "Status": o número logo depois de cada nome (inclui o Ataque Total, para o ranking) */
+export function parseStatusText(text: string): ParsedPrint {
+  return parseWith(text, ['ataqueTotal', ...TRACKED_STATS.map((d) => d.key)], 1);
+}
+
+/**
+ * Tela de runas: a 2ª coluna ("Atributos de Runas") de cada linha.
+ * Também devolve o Ataque Total do personagem (1ª coluna), para o ranking.
+ */
+export function parseRuneText(text: string): { runes: ParsedPrint; characterTotal?: number } {
+  const runes = parseWith(
+    text,
+    RUNE_STATS.map((d) => d.key),
+    2
+  );
+  const total = parseWith(text, ['ataqueTotal'], 1).values.ataqueTotal;
+  return { runes, characterTotal: total };
 }
 
 // ---------------------------------------------------------------------------
-// Preparação da imagem: ampliar 2x, tons de cinza, inverter (texto claro em
-// fundo escuro vira texto escuro em fundo claro) e esticar o contraste.
+// Preparação da imagem: ampliar, tons de cinza, inverter (texto claro em fundo
+// escuro vira texto escuro em fundo claro) e esticar o contraste.
+// Cada variante erra em lugares diferentes, então lemos as três e votamos.
 // ---------------------------------------------------------------------------
+
+type Variant = { scale: number; channel: 'luma' | 'max' };
+const VARIANTS: Variant[] = [
+  { scale: 2, channel: 'luma' },
+  { scale: 2.5, channel: 'luma' },
+  { scale: 2, channel: 'max' },
+];
 
 async function loadImage(file: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
@@ -100,17 +180,16 @@ async function loadImage(file: Blob): Promise<HTMLImageElement> {
     await img.decode();
     return img;
   } finally {
-    // a imagem já foi decodificada; pode liberar a URL depois de desenhar
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
 
-async function preprocess(file: Blob): Promise<HTMLCanvasElement> {
-  const img = await loadImage(file);
-  const scale = img.naturalWidth < 1400 ? 2 : 1;
+function preprocess(img: HTMLImageElement, { scale, channel }: Variant): HTMLCanvasElement {
+  // prints grandes não precisam ser ampliadas tanto
+  const s = img.naturalWidth > 1400 ? scale / 2 : scale;
   const canvas = document.createElement('canvas');
-  canvas.width = img.naturalWidth * scale;
-  canvas.height = img.naturalHeight * scale;
+  canvas.width = Math.round(img.naturalWidth * s);
+  canvas.height = Math.round(img.naturalHeight * s);
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -119,7 +198,11 @@ async function preprocess(file: Blob): Promise<HTMLCanvasElement> {
   const px = data.data;
   const hist = new Uint32Array(256);
   for (let i = 0; i < px.length; i += 4) {
-    const g = 255 - Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+    const v =
+      channel === 'max'
+        ? Math.max(px[i], px[i + 1], px[i + 2])
+        : Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+    const g = 255 - v;
     px[i] = g;
     hist[g]++;
   }
@@ -142,13 +225,35 @@ async function preprocess(file: Blob): Promise<HTMLCanvasElement> {
   return canvas;
 }
 
+/** Para cada status, fica o valor que apareceu em mais leituras (empate: a primeira leitura) */
+export function vote(reads: ParsedPrint[]): ParsedPrint {
+  const values: StatValues = {};
+  const units: StatUnits = {};
+  const keys = new Set(reads.flatMap((r) => Object.keys(r.values) as StatKey[]));
+  for (const key of keys) {
+    const counts = new Map<number, { n: number; pct: boolean | undefined; first: number }>();
+    reads.forEach((r, idx) => {
+      const v = r.values[key];
+      if (v === undefined) return;
+      const c = counts.get(v);
+      if (c) c.n++;
+      else counts.set(v, { n: 1, pct: r.units[key], first: idx });
+    });
+    const best = [...counts.entries()].sort((a, b) => b[1].n - a[1].n || a[1].first - b[1].first)[0];
+    if (best) {
+      values[key] = best[0];
+      if (best[1].pct !== undefined) units[key] = best[1].pct;
+    }
+  }
+  return { values, units };
+}
+
 // ---------------------------------------------------------------------------
 // OCR
 // ---------------------------------------------------------------------------
 
 type TesseractWorker = Awaited<ReturnType<typeof import('tesseract.js')['createWorker']>>;
 let workerPromise: Promise<TesseractWorker> | null = null;
-let progressListener: ((p: number) => void) | undefined;
 
 const assetBase = () => new URL('ocr/', new URL(import.meta.env.BASE_URL, document.baseURI)).href;
 
@@ -165,9 +270,6 @@ function getWorker(): Promise<TesseractWorker> {
           gzip: true,
           cacheMethod: 'none',
           workerBlobURL: false,
-          logger: (m: { status: string; progress: number }) => {
-            if (m.status === 'recognizing text') progressListener?.(m.progress);
-          },
         })
       )
       .catch((err) => {
@@ -178,19 +280,49 @@ function getWorker(): Promise<TesseractWorker> {
   return workerPromise;
 }
 
-export interface ReadResult {
-  values: StatValues;
-  units: StatUnits;
-  text: string;
+/** Lê o texto da print com as três variantes; onProgress vai de 0 a 1 */
+async function readTexts(file: Blob, onProgress?: (p: number) => void): Promise<string[]> {
+  const [img, worker] = await Promise.all([loadImage(file), getWorker()]);
+  const texts: string[] = [];
+  for (let i = 0; i < VARIANTS.length; i++) {
+    onProgress?.(i / VARIANTS.length);
+    const { data } = await worker.recognize(preprocess(img, VARIANTS[i]));
+    texts.push(data.text);
+  }
+  onProgress?.(1);
+  return texts;
 }
 
-export async function readStatusFromImage(file: Blob, onProgress?: (p: number) => void): Promise<ReadResult> {
-  progressListener = onProgress;
-  try {
-    const [canvas, worker] = await Promise.all([preprocess(file), getWorker()]);
-    const { data } = await worker.recognize(canvas);
-    return { ...parseStatusText(data.text), text: data.text };
-  } finally {
-    progressListener = undefined;
-  }
+export async function readStatusFromImage(file: Blob, onProgress?: (p: number) => void): Promise<ParsedPrint> {
+  const texts = await readTexts(file, onProgress);
+  return vote(texts.map(parseStatusText));
+}
+
+export async function readRunesFromImage(
+  file: Blob,
+  onProgress?: (p: number) => void
+): Promise<{ runes: ParsedPrint; characterTotal?: number }> {
+  const texts = await readTexts(file, onProgress);
+  const parsed = texts.map(parseRuneText);
+  const runes = vote(parsed.map((p) => p.runes));
+  const totals = vote(
+    parsed.map((p) => ({
+      values: p.characterTotal === undefined ? {} : { ataqueTotal: p.characterTotal },
+      units: {},
+    }))
+  );
+  return { runes, characterTotal: totals.values.ataqueTotal };
+}
+
+/** Miniatura da print das runas (JPEG pequeno, para guardar no navegador) */
+export async function makeThumbnail(file: Blob, maxWidth = 640): Promise<string> {
+  const img = await loadImage(file);
+  const scale = Math.min(1, maxWidth / img.naturalWidth);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.78);
 }
