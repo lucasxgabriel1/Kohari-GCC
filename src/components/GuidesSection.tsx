@@ -29,7 +29,7 @@ export const GuidesSection: React.FC = () => {
         setCustomImages(JSON.parse(saved));
       }
     } catch (e) {
-      console.error('Erro ao ler imagens salvas:', e);
+      console.error('Erro ao ler as imagens salvas:', e);
     }
   }, []);
 
@@ -43,7 +43,7 @@ export const GuidesSection: React.FC = () => {
           try {
             localStorage.setItem('azin_guide_rune_images', JSON.stringify(next));
           } catch (err) {
-            console.error('Erro ao salvar imagem localmente:', err);
+            console.error('Erro ao salvar a imagem no navegador:', err);
           }
           return next;
         });
@@ -56,12 +56,12 @@ export const GuidesSection: React.FC = () => {
   const guideTabs = [
     {
       id: 'best_runes' as GuideSubTab,
-      label: 'Caminho abissal: Runas',
+      label: 'Caminho Abissal: runas',
       icon: Sparkles,
     },
     {
       id: 'how_to_play_azin' as GuideSubTab,
-      label: 'Caminho Abissal: Como jogar de azin',
+      label: 'Caminho Abissal: como jogar de Azin',
       icon: Swords,
     },
   ];
@@ -70,20 +70,20 @@ export const GuidesSection: React.FC = () => {
   const correctRunes: AzinRuneItem[] = [
     {
       id: 'absoluto_intensidade',
-      fullText: 'Absoluto Intensidade Runa: Dano de 4th SKill',
+      fullText: 'Runa Absoluto Intensidade: dano das skills de 4ª barra (MP4)',
       // Imagem original intacta enviada pelo usuário (sem nenhuma alteração ou filtro de IA)
       defaultImage: '/assets/aistudio/Ins_gnia_R_nica_Roxa_com_10_51__abfcc18d.png',
       storageKey: 'absoluto_intensidade',
     },
     {
       id: 'amplificador_compreensao',
-      fullText: 'Amplificador Compreensão Runa: Redução de Custo MP3',
+      fullText: 'Runa Amplificador Compreensão: redução do custo de MP das skills de 3ª barra (MP3)',
       defaultImage: '/assets/aistudio/runa_compreensao.png',
       storageKey: 'amplificador_compreensao',
     },
     {
       id: 'amplificador_agilidade',
-      fullText: 'Amplificador Agilidade Runa: Redução de tempo de espera MP3',
+      fullText: 'Runa Amplificador Agilidade: redução do tempo de espera das skills de 3ª barra (MP3)',
       defaultImage: '/assets/aistudio/runa_agilidade.png',
       storageKey: 'amplificador_agilidade',
     },
@@ -111,7 +111,7 @@ export const GuidesSection: React.FC = () => {
                 type="button"
                 onClick={() => fileInputRefs.current[rune.id]?.click()}
                 className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex flex-col items-center justify-center gap-1 text-white text-[10px] font-bold cursor-pointer"
-                title="Trocar por outra imagem original"
+                title="Trocar por outra imagem"
               >
                 <Upload className="w-4 h-4 text-emerald-400" />
                 <span>Trocar</span>
@@ -122,11 +122,11 @@ export const GuidesSection: React.FC = () => {
               type="button"
               onClick={() => fileInputRefs.current[rune.id]?.click()}
               className="w-24 sm:w-28 h-24 sm:h-28 rounded-lg border-2 border-dashed border-stone-700 bg-stone-950/70 hover:border-emerald-500/80 hover:bg-stone-900 transition-all flex flex-col items-center justify-center gap-2 p-2 text-stone-400 hover:text-emerald-300 cursor-pointer"
-              title="Clique para selecionar a imagem original do seu computador"
+              title="Clique para escolher uma imagem do seu computador"
             >
               <ImageIcon className="w-6 h-6 text-stone-500" />
               <span className="text-[10px] text-center font-semibold leading-tight">
-                Inserir Imagem Original
+                Inserir imagem
               </span>
             </button>
           )}
@@ -203,7 +203,7 @@ export const GuidesSection: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <div className="py-2.5 px-5 rounded-xl text-center text-sm sm:text-base font-bold border-2 border-emerald-500 bg-emerald-500/15 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.25)] ring-1 ring-emerald-400/40 flex items-center justify-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        <span>Runas Certas</span>
+                        <span>Runas certas</span>
                       </div>
                     </div>
 
@@ -229,7 +229,7 @@ export const GuidesSection: React.FC = () => {
                       <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800/90 flex items-start gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-amber-400 mt-2 flex-shrink-0 shadow-[0_0_8px_rgba(251,191,36,0.6)]" />
                         <p className="text-sm sm:text-base text-stone-200 font-medium leading-relaxed">
-                          Você usa a segunda e terceira runa de <span className="text-amber-300 font-bold">MP3</span> para conseguir usar 2x seguidas o <span className="text-emerald-300 font-bold">divisor de rios</span>
+                          A segunda e a terceira runas são de <span className="text-amber-300 font-bold">MP3</span>, para conseguir usar o <span className="text-emerald-300 font-bold">Divisor de Rios</span> duas vezes seguidas.
                         </p>
                       </div>
 
@@ -237,7 +237,7 @@ export const GuidesSection: React.FC = () => {
                       <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800/90 flex items-start gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 mt-2 flex-shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.6)]" />
                         <p className="text-sm sm:text-base text-stone-200 font-medium leading-relaxed">
-                          Apenas a primeira é de <span className="text-amber-300 font-bold">MP4</span> para aumentar o dano da skill de clear <span className="text-cyan-300 font-bold">&apos;&apos; Tec. secreta do gelo &apos;&apos;</span>
+                          Só a primeira é de <span className="text-amber-300 font-bold">MP4</span>, para aumentar o dano da skill de clear, a <span className="text-cyan-300 font-bold">Técnica Secreta do Gelo</span>.
                         </p>
                       </div>
 
@@ -245,8 +245,8 @@ export const GuidesSection: React.FC = () => {
                       <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800/90 flex items-start gap-3">
                         <span className="w-2.5 h-2.5 rounded-full bg-rose-500 mt-2 flex-shrink-0 shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
                         <div className="text-sm sm:text-base leading-relaxed">
-                          <span className="text-rose-400 font-bold block mb-1">por que não usar todas de MP4 ?</span>
-                          <span className="text-white font-medium block">Sempre que você precisar da MP4 para o clear, você vai ter mana full, então ter as 2 ultimas runas de MP4 é completamente inutil</span>
+                          <span className="text-rose-400 font-bold block mb-1">Por que não usar todas de MP4?</span>
+                          <span className="text-white font-medium block">Sempre que você precisar da MP4 para o clear, vai estar com a mana cheia. Por isso, ter as duas últimas runas de MP4 é completamente inútil.</span>
                         </div>
                       </div>
                     </div>
@@ -262,7 +262,7 @@ export const GuidesSection: React.FC = () => {
                       <div className="flex items-center gap-3">
                         <div className="py-2.5 px-5 rounded-xl text-center text-sm sm:text-base font-bold border-2 border-amber-500/60 bg-amber-500/15 text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.2)] flex items-center justify-center gap-2">
                           <Sparkles className="w-4 h-4 text-amber-400" />
-                          <span>Sub Status das Runas de habilidade</span>
+                          <span>Subatributos das runas de habilidade</span>
                         </div>
                       </div>
 
@@ -270,7 +270,7 @@ export const GuidesSection: React.FC = () => {
                       <div className="flex-1 flex items-start justify-center lg:justify-start">
                         <img
                           src="/assets/aistudio/image_8e379b09.png"
-                          alt="Sub Status das Runas de habilidade"
+                          alt="Subatributos das runas de habilidade"
                           className="w-full max-w-[480px] h-auto object-contain rounded-2xl shadow-2xl drop-shadow-[0_15px_35px_rgba(0,0,0,0.85)]"
                         />
                       </div>
@@ -293,10 +293,10 @@ export const GuidesSection: React.FC = () => {
                           <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 mt-2 flex-shrink-0 shadow-[0_0_8px_rgba(34,211,238,0.6)]" />
                           <div className="text-sm sm:text-base leading-relaxed space-y-2.5">
                             <h4 className="text-amber-300 font-bold text-base sm:text-lg">
-                              Quantas Tecnicas secretas do gelo pegar ?
+                              Quantas Técnicas Secretas do Gelo pegar?
                             </h4>
                             <p className="text-white font-medium leading-relaxed">
-                              Se a runa for <span className="text-purple-400 font-bold">lendária</span> precisa de ao menos <span className="text-emerald-300 font-bold">3</span> ( fica <span className="text-emerald-300 font-bold">9% de dano</span> ) para começar, mas se for profissionalizar, busque <span className="text-cyan-300 font-bold">5-6</span> que totaliza <span className="text-emerald-300 font-bold">15 a 18%</span> de dano na skill <span className="text-amber-300 font-bold">MP4</span>
+                              Se a runa for <span className="text-purple-400 font-bold">lendária</span>, você precisa de pelo menos <span className="text-emerald-300 font-bold">3</span> (dá <span className="text-emerald-300 font-bold">9% de dano</span>) para começar. Para jogar em alto nível, busque <span className="text-cyan-300 font-bold">5 ou 6</span>, que somam <span className="text-emerald-300 font-bold">15% a 18%</span> de dano na skill <span className="text-amber-300 font-bold">MP4</span>.
                             </p>
                           </div>
                         </div>
@@ -309,7 +309,7 @@ export const GuidesSection: React.FC = () => {
                               Outra dica:
                             </span>
                             <p className="text-white font-medium leading-relaxed">
-                              Busque <span className="text-cyan-300 font-bold">2 tec. secreta do gelo</span> em cada runa, <span className="text-emerald-400 font-bold">prioridade 100%</span>, qualquer outra skill você ignora.
+                              Busque <span className="text-cyan-300 font-bold">2 Técnicas Secretas do Gelo</span> em cada runa. É <span className="text-emerald-400 font-bold">prioridade total</span>: qualquer outra skill você ignora.
                             </p>
                           </div>
                         </div>
@@ -333,10 +333,10 @@ export const GuidesSection: React.FC = () => {
                 <Swords className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-bold text-amber-200">
-                Caminho Abissal: Como jogar de azin
+                Caminho Abissal: como jogar de Azin
               </h3>
               <p className="text-stone-400 max-w-lg mx-auto text-sm sm:text-base">
-                Espaço configurado para as dicas de combate, mecânicas de esquiva, combos e rotações de habilidades do Azin no Caminho Abissal.
+                Em breve: dicas de combate, esquivas, combos e rotação de skills do Azin no Caminho Abissal.
               </p>
             </div>
           </div>

@@ -9,3 +9,6 @@ coverage/
 
 # Arquivos temporários do Google AI Studio
 .aistudio/
+
+# Arquivos do leitor de prints, copiados de node_modules no build
+public/ocr/

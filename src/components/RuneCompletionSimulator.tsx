@@ -10,7 +10,7 @@ import {
   Layers,
   RotateCcw,
 } from 'lucide-react';
-import {
+import { formatNumberBR,
   RuneSearchMode,
   calculateRuneProbability,
   formatPercentage,
@@ -115,7 +115,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
               Simulador de runa · {charName}
             </h3>
             <p className="text-xs text-stone-400 font-medium">
-              {charSkills.length} habilidades possíveis, {charSkills[0]?.rate.toFixed(4)}% cada (tabela oficial KOG)
+              {charSkills.length} habilidades possíveis, {formatNumberBR(charSkills[0]?.rate ?? 0, 4, 4)}% cada (tabela oficial KOG)
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-amber-400" />
             <span className="text-xs sm:text-sm font-semibold text-stone-200">
-              Slots da Runa (Exatamente 3 Slots):
+              Slots da runa (3 no total):
             </span>
           </div>
           <span className="text-xs text-stone-400">
@@ -164,7 +164,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                   <span>Slot {slotIdx + 1}</span>
                 </div>
                 <span className={`text-[11px] font-semibold mt-1 ${isLocked ? 'text-amber-400' : 'text-emerald-400'}`}>
-                  {isLocked ? 'Travado' : 'Livre para Roll'}
+                  {isLocked ? 'Travado' : 'Livre para rolar'}
                 </span>
               </div>
             );
@@ -175,7 +175,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
       {/* 2. SELEÇÃO DE SLOTS TRAVADOS (0, 1 OU 2) */}
       <div className="space-y-2.5">
         <label className="block text-sm font-semibold text-stone-200">
-          Selecione quantos atributos vão ser travados (0, 1 ou 2):
+          Quantos slots você vai travar (0, 1 ou 2)?
         </label>
         <div className="grid grid-cols-3 gap-2.5">
           {([0, 1, 2] as const).map((val) => {
@@ -212,7 +212,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
             Quantas habilidades você quer buscar?
           </label>
           <span className="text-[11px] text-stone-400">
-            (Disponível até {maxSkills} conforme os slots livres)
+            (até {maxSkills}, conforme os slots livres)
           </span>
         </div>
 
@@ -241,13 +241,13 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                   ) : (
                     <Target className={`w-3.5 h-3.5 ${isSelected ? 'text-amber-400' : 'text-stone-400'}`} />
                   )}
-                  <span>{count} {count === 1 ? 'Habilidade' : 'Habilidades'}</span>
+                  <span>{count} {count === 1 ? 'habilidade' : 'habilidades'}</span>
                 </div>
                 <span className="text-[11px] font-medium">
                   {isDisabled ? (
-                    <span className="text-red-400/80">Desabilitado (excede 3)</span>
+                    <span className="text-red-400/80">Indisponível (passa de 3)</span>
                   ) : (
-                    <span className="text-stone-400">Permitido</span>
+                    <span className="text-stone-400">Disponível</span>
                   )}
                 </span>
               </button>
@@ -274,7 +274,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
           >
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm text-amber-300">
-                Modo A — Qualquer uma (OU)
+                Modo A: qualquer uma (OU)
               </span>
               <span className={`text-[10px] px-2 py-0.5 rounded font-mono ${
                 searchMode === 'ANY' ? 'bg-amber-400 text-stone-950 font-black' : 'bg-stone-800 text-stone-400'
@@ -299,7 +299,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
           >
             <div className="flex items-center justify-between">
               <span className="font-bold text-sm text-amber-300">
-                Modo B — Todas juntas (E)
+                Modo B: todas juntas (E)
               </span>
               <span className={`text-[10px] px-2 py-0.5 rounded font-mono ${
                 searchMode === 'ALL' ? 'bg-amber-400 text-stone-950 font-black' : 'bg-stone-800 text-stone-400'
@@ -317,7 +317,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
       {/* 5. CONFIGURAÇÃO DAS HABILIDADES DO DIO BUSCADAS */}
       <div className="space-y-3 pt-1">
         <label className="text-sm font-semibold text-stone-200 block">
-          Habilidades de {charName} desejadas:
+          Habilidades desejadas ({charName}):
         </label>
 
         <div className="space-y-2">
@@ -348,7 +348,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                     >
                       {charSkills.map((sk) => (
                         <option key={sk.name} value={sk.name} disabled={takenByOthers.has(sk.name)}>
-                          {sk.name} ({sk.rate.toFixed(4)}%)
+                          {sk.name} ({formatNumberBR(sk.rate, 4, 4)}%)
                         </option>
                       ))}
                     </select>
@@ -358,7 +358,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                 <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
                   <span className="text-xs text-stone-400">Taxa oficial:</span>
                   <span className="px-2 py-1 rounded bg-stone-950 border border-stone-800 text-xs font-bold text-amber-400">
-                    {current.ratePercent.toFixed(4)}%
+                    {formatNumberBR(current.ratePercent, 4, 4)}%
                   </span>
                 </div>
               </div>
@@ -376,7 +376,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
             <div className="flex items-center justify-between text-xs text-stone-400">
               <span className="font-semibold text-stone-300">Chance de conseguir a runa</span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/40 text-emerald-400">
-                1 Tentativa
+                1 tentativa
               </span>
             </div>
             <div className="text-3xl sm:text-4xl font-extrabold text-emerald-400 tracking-tight">
@@ -387,12 +387,12 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
             </p>
           </div>
 
-          {/* Média de Pergaminhos */}
+          {/* Média de pergaminhos */}
           <div className="p-4 rounded-xl bg-stone-900 border border-stone-800 shadow-lg space-y-1">
             <div className="flex items-center justify-between text-xs text-stone-400">
-              <span className="font-semibold text-stone-300">Média de Pergaminhos</span>
+              <span className="font-semibold text-stone-300">Média de pergaminhos</span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/40 text-amber-400">
-                Gasto Estimado
+                Gasto estimado
               </span>
             </div>
             <div className="text-3xl sm:text-4xl font-extrabold text-amber-400 tracking-tight flex items-center gap-2">
@@ -404,7 +404,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
               </span>
             </div>
             <p className="text-[11px] text-stone-400">
-              Gasto estatístico médio até obter a runa desejada
+              Gasto médio até conseguir a runa desejada
             </p>
           </div>
         </div>
@@ -413,21 +413,21 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-3.5 rounded-xl bg-stone-900/70 border border-stone-800 flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-stone-300 block">Tentativas Médias (1 / P)</span>
-              <span className="text-[11px] text-stone-400">Média estatística de rolagens</span>
+              <span className="text-xs font-semibold text-stone-300 block">Tentativas em média (1/P)</span>
+              <span className="text-[11px] text-stone-400">Média de rolagens até conseguir</span>
             </div>
             <div className="text-2xl font-black text-stone-100">
               {calcResult.singleAttemptChance > 0
                 ? calcResult.averageAttempts % 1 === 0
-                  ? calcResult.averageAttempts.toFixed(0)
-                  : calcResult.averageAttempts.toFixed(1)
+                  ? formatNumberBR(calcResult.averageAttempts, 0)
+                  : formatNumberBR(calcResult.averageAttempts, 1, 1)
                 : '—'}
             </div>
           </div>
 
           <div className="p-3.5 rounded-xl bg-stone-900/70 border border-stone-800 flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold text-stone-300 block">Custo por Tentativa</span>
+              <span className="text-xs font-semibold text-stone-300 block">Custo por tentativa</span>
               <span className="text-[11px] text-stone-400">
                 {lockedSlots} {lockedSlots === 1 ? 'slot travado' : 'slots travados'}
               </span>
@@ -457,9 +457,9 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
             <div className="space-y-1">
               <p className="font-semibold text-stone-200">
                 {searchMode === 'ANY' ? (
-                  <>Modo A (Qualquer uma): P = 1 - (1 - p)^{calcResult.freeSlots}</>
+                  <>Modo A (qualquer uma): P = 1 - (1 - p)^{calcResult.freeSlots}</>
                 ) : (
-                  <>Modo B (Todas juntas): P = {skillsWantedCount === 1
+                  <>Modo B (todas juntas): P = {skillsWantedCount === 1
                     ? `1 - (1 - pA)^${calcResult.freeSlots}`
                     : skillsWantedCount === 2
                     ? `1 - (1-pA)^${calcResult.freeSlots} - (1-pB)^${calcResult.freeSlots} + (1-pA-pB)^${calcResult.freeSlots}`
@@ -467,7 +467,7 @@ export const RuneCompletionSimulator: React.FC<RuneCompletionSimulatorProps> = (
                 )}
               </p>
               <p className="text-[11px] text-stone-400 leading-relaxed">
-                Com <strong>{lockedSlots} {lockedSlots === 1 ? 'slot travado' : 'slots travados'}</strong> e <strong>{calcResult.freeSlots} {calcResult.freeSlots === 1 ? 'slot livre' : 'slots livres'}</strong>, cada tentativa consome <strong>{calcResult.costPerAttempt} {calcResult.costPerAttempt === 1 ? 'pergaminho' : 'pergaminhos'}</strong>. A chance de conseguir a runa em 1 tentativa é de <strong>{formatPercentage(calcResult.singleAttemptChance, 4)}</strong>. Em média são necessárias <strong>{calcResult.singleAttemptChance > 0 ? (calcResult.averageAttempts % 1 === 0 ? calcResult.averageAttempts.toFixed(0) : calcResult.averageAttempts.toFixed(1)) : '—'} tentativas</strong> (gasto médio de <strong>{calcResult.singleAttemptChance > 0 ? Math.round(calcResult.averageScrolls).toLocaleString('pt-BR') : '—'} pergaminhos</strong>) para obter o objetivo desejado.
+                Com <strong>{lockedSlots} {lockedSlots === 1 ? 'slot travado' : 'slots travados'}</strong> e <strong>{calcResult.freeSlots} {calcResult.freeSlots === 1 ? 'slot livre' : 'slots livres'}</strong>, cada tentativa consome <strong>{calcResult.costPerAttempt} {calcResult.costPerAttempt === 1 ? 'pergaminho' : 'pergaminhos'}</strong>. A chance de conseguir a runa em 1 tentativa é de <strong>{formatPercentage(calcResult.singleAttemptChance, 4)}</strong>. Em média, são necessárias <strong>{calcResult.singleAttemptChance > 0 ? formatNumberBR(calcResult.averageAttempts, 1) : '—'} tentativas</strong> (gasto médio de <strong>{calcResult.singleAttemptChance > 0 ? Math.round(calcResult.averageScrolls).toLocaleString('pt-BR') : '—'} pergaminhos</strong>) para conseguir a runa.
               </p>
             </div>
           </div>

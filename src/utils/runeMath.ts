@@ -123,7 +123,20 @@ export function calculateRuneProbability(input: RuneCalculationInput): RuneCalcu
  * Formata um valor decimal (0 a 1) para porcentagem com precisão controlada.
  * Se >= 0.9999, pode formatar como 99.99% ou similar para manter rigor de RNG.
  */
+/** Formata número no padrão brasileiro (vírgula decimal). Sem separador de milhar, como no jogo. */
+export function formatNumberBR(value: number, maxDecimals = 2, minDecimals = 0): string {
+  return value.toLocaleString('pt-BR', {
+    minimumFractionDigits: minDecimals,
+    maximumFractionDigits: maxDecimals,
+    useGrouping: false,
+  });
+}
+
 export function formatPercentage(decimalValue: number, decimals = 4): string {
+  return formatPercentageRaw(decimalValue, decimals).replace('.', ',');
+}
+
+function formatPercentageRaw(decimalValue: number, decimals = 4): string {
   if (decimalValue <= 0) return '0%';
   const pct = decimalValue * 100;
   if (pct >= 99.999) return '99.999%';
