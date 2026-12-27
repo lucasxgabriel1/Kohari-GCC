@@ -311,6 +311,18 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
               <strong className="text-amber-200">{label(aWins ? a : b)}</strong> dá mais dano:{' '}
               <span className="font-mono">+{formatNumberBR(Math.max(ra.gain!, rb.gain!), 2, 2)}%</span> contra{' '}
               <span className="font-mono">+{formatNumberBR(Math.min(ra.gain!, rb.gain!), 2, 2)}%</span>.
+              <span className="block mt-1.5 text-base">
+                Causa{' '}
+                <strong className="font-mono text-amber-200">
+                  {formatNumberBR(
+                    ((1 + Math.max(ra.gain!, rb.gain!) / 100) / (1 + Math.min(ra.gain!, rb.gain!) / 100) - 1) * 100,
+                    2,
+                    2
+                  )}
+                  % a mais de dano
+                </strong>{' '}
+                que {label(aWins ? b : a)}.
+              </span>
             </>
           )}
         </p>
