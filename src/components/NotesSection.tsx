@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Plus, Trash2, Equal, Calculator } from 'lucide-react';
 import { formatNumberBR } from '../utils/runeMath';
+import { BaseStatsPanel, DamageComparator, BaseStats, loadBase, saveBase } from './DamageComparator';
 
 interface Equivalence {
   id: string;
@@ -87,6 +88,11 @@ const EditableText: React.FC<{
 );
 
 export const NotesSection: React.FC = () => {
+  const [base, setBase] = useState<BaseStats>(loadBase);
+  const updateBase = (b: BaseStats) => {
+    setBase(b);
+    saveBase(b);
+  };
   const [list, setList] = useState<Equivalence[]>(load);
   const [saved, setSaved] = useState(true);
 
@@ -143,9 +149,11 @@ export const NotesSection: React.FC = () => {
       <div>
         <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">Anotações</h2>
         <p className="text-sm text-stone-400 mt-0.5">
-          Equivalências entre status e testes de dano que você fez no jogo.
+          Sua base de status, equivalências, testes de dano e o comparador do que rende mais dano.
         </p>
       </div>
+
+      <BaseStatsPanel base={base} onChange={updateBase} />
 
       {/* Equivalências */}
       <section className="rounded-2xl bg-stone-900/70 border border-stone-800 p-4 sm:p-5 space-y-3">
@@ -339,6 +347,8 @@ export const NotesSection: React.FC = () => {
           como referência 100. Troque pelos danos reais ou apague quando quiser.
         </p>
       </section>
+
+      <DamageComparator base={base} tests={tests.map((t) => ({ back: t.back, damage: t.damage }))} />
     </div>
   );
 };
