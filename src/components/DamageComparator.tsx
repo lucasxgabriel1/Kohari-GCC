@@ -79,7 +79,7 @@ export const BaseStatsPanel: React.FC<{ base: BaseStats; onChange: (b: BaseStats
             Base de status
           </h3>
           <p className="text-xs text-stone-400 mt-1">
-            Seus status atuais. As contas da aba são feitas em cima deles. Ataque Especial vale 1 para 1 com o Ataque.
+            Seus status atuais. As contas da aba são feitas em cima deles. Ataque e Ataque Especial entram somados (1 para 1).
           </p>
         </div>
         {fromStatus.length > 0 && (
@@ -169,8 +169,23 @@ type Option = { key: BaseKey; amount: string };
  * Dano pelas Costas: pela reta dos seus testes (cada ponto soma a mesma quantidade de dano,
  * que pesa menos quanto maior o dano atual); sem testes, proporcional à base.
  */
-/** Ataque e Ataque Especial valem 1 para 1: os dois são calculados em cima do Ataque da base */
-const baseKeyFor = (key: BaseKey): BaseKey => (key === 'ataqueEspecial' ? 'ataque' : key);
+const isAttack = (key: BaseKey) => key === 'ataque' || key === 'ataqueEspecial';
+
+/**
+ * Valor da base usado na conta de cada status.
+ * Ataque e Ataque Especial entram somados (1 para 1), como na calculadora do Aresius:
+ * +750 de Ataque Especial com 47.000 + 36.250 = 83.250 dá 750 ÷ 83.250 = 0,90% de dano.
+ */
+function baseValueFor(key: BaseKey, base: BaseStats): { value?: number; missing?: string } {
+  if (isAttack(key)) {
+    if (base.ataque === undefined || base.ataqueEspecial === undefined)
+      return { missing: 'Preencha Ataque e Ataque Especial na base de status.' };
+    return { value: base.ataque + base.ataqueEspecial };
+  }
+  const label = BASE_FIELDS.find((f) => f.key === key)!.label;
+  const value = base[key];
+  return value === undefined ? { missing: `Preencha ${label} na base de status.` } : { value };
+}
 
 function gainPercent(
   key: BaseKey,
@@ -178,9 +193,8 @@ function gainPercent(
   base: BaseStats,
   fit: { a: number; s: number } | null
 ): { gain?: number; how: string; missing?: string } {
-  const b = base[baseKeyFor(key)];
-  const label = BASE_FIELDS.find((f) => f.key === baseKeyFor(key))!.label;
-  if (b === undefined) return { missing: `Preencha ${label} na base de status.`, how: '' };
+  const { value: b, missing } = baseValueFor(key, base);
+  if (b === undefined) return { missing, how: '' };
   if (key === 'danoCostas' && fit) {
     const now = fit.a + fit.s * b;
     if (now <= 0) return { missing: 'Os testes registrados não servem para essa base.', how: '' };
@@ -194,8 +208,8 @@ function gainPercent(
     how:
       key === 'danoCostas'
         ? `proporcional à base (${formatNumberBR(b, 2)}%). Registre testes acima para usar os valores medidos`
-        : key === 'ataqueEspecial'
-        ? `em cima do Ataque da base (${fmt(b, false)}), 1 para 1 com o Ataque`
+        : isAttack(key)
+        ? `em cima de Ataque + Ataque Especial da base (${fmt(b, false)})`
         : `proporcional à base de ${fmt(b, BASE_FIELDS.find((f) => f.key === key)!.pct)}`,
   };
 }
@@ -342,7 +356,7 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
 
 /** Quanto do status dá exatamente `gain`% de dano, a partir da base (inverso de gainPercent) */
 function amountForGain(key: BaseKey, gain: number, base: BaseStats, fit: { a: number; s: number } | null): number | undefined {
-  const b = base[baseKeyFor(key)];
+  const b = baseValueFor(key, base).value;
   if (b === undefined) return undefined;
   if (key === 'danoCostas' && fit) {
     const now = fit.a + fit.s * b;
