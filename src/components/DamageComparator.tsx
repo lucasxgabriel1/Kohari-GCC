@@ -106,8 +106,8 @@ export const BaseStatsPanel: React.FC<{ base: BaseStats; onChange: (b: BaseStats
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {BASE_FIELDS.filter((f) => f.key !== 'ataqueEspecial').map((f) => {
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {BASE_FIELDS.map((f) => {
           const v = base[f.key];
           return (
             <label key={f.key} className="rounded-xl bg-stone-950/60 border border-stone-800 px-3 py-2.5 space-y-1">
