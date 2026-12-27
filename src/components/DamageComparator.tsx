@@ -282,6 +282,12 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
     return `+${o.amount}${f.pct ? '%' : ''} de ${f.label}`;
   };
 
+  // "2800 de ataque" / "12,5% de dano pelas costas"
+  const shortLabel = (o: Option) => {
+    const f = BASE_FIELDS.find((x) => x.key === o.key)!;
+    return `${o.amount}${f.pct ? '%' : ''} de ${f.label.toLowerCase()}`;
+  };
+
   return (
     <section className="rounded-2xl frame-gold bg-stone-900/80 p-4 sm:p-5 space-y-4">
       <div>
@@ -301,28 +307,22 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
       </div>
 
       {both && (
-        <p className="rounded-xl bg-stone-950/70 border border-stone-800 px-4 py-3 text-sm text-stone-200">
+        <p className="rounded-xl bg-stone-950/70 border border-stone-800 px-4 py-3 text-base text-stone-200">
           {tie ? (
             <>
               <strong className="text-amber-200">Empate:</strong> {label(a)} e {label(b)} dão praticamente o mesmo dano.
             </>
           ) : (
             <>
-              <strong className="text-amber-200">{label(aWins ? a : b)}</strong> dá mais dano:{' '}
-              <span className="font-mono">+{formatNumberBR(Math.max(ra.gain!, rb.gain!), 2, 2)}%</span> contra{' '}
-              <span className="font-mono">+{formatNumberBR(Math.min(ra.gain!, rb.gain!), 2, 2)}%</span>.
-              <span className="block mt-1.5 text-base">
-                Causa{' '}
-                <strong className="font-mono text-amber-200">
-                  {formatNumberBR(
-                    ((1 + Math.max(ra.gain!, rb.gain!) / 100) / (1 + Math.min(ra.gain!, rb.gain!) / 100) - 1) * 100,
-                    2,
-                    2
-                  )}
-                  % a mais de dano
-                </strong>{' '}
-                que {label(aWins ? b : a)}.
-              </span>
+              <strong className="text-amber-200">{shortLabel(aWins ? a : b)}</strong> causa{' '}
+              <strong className="font-mono text-amber-200">
+                {formatNumberBR(
+                  ((1 + Math.max(ra.gain!, rb.gain!) / 100) / (1 + Math.min(ra.gain!, rb.gain!) / 100) - 1) * 100,
+                  2,
+                  2
+                )}
+                % mais de dano
+              </strong>
             </>
           )}
         </p>
