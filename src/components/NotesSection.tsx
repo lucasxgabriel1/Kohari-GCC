@@ -1,41 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Trash2, Equal, Calculator } from 'lucide-react';
+import { Plus, Trash2, Calculator } from 'lucide-react';
 import { formatNumberBR } from '../utils/runeMath';
-import { BaseStatsPanel, DamageComparator, BaseStats, loadBase, saveBase } from './DamageComparator';
-
-interface Equivalence {
-  id: string;
-  left: string;
-  right: string;
-  note?: string;
-}
-
-const KEY = 'kohari-anotacoes-v1';
-
-const DEFAULTS: Equivalence[] = [
-  { id: 'dc-atk', left: '10% de Dano Crítico', right: '750 de Ataque / Ataque Especial' },
-  { id: 'back-dano', left: '10% de Dano pelas Costas', right: '4,55% de dano' },
-];
-
-const load = (): Equivalence[] => {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULTS;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : DEFAULTS;
-  } catch {
-    return DEFAULTS;
-  }
-};
-
-const save = (list: Equivalence[]) => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
-  }
-};
+import { BaseStatsPanel, DamageComparator, EquivalencePanel, BaseStats, loadBase, saveBase } from './DamageComparator';
 
 interface BackTest {
   id: string;
@@ -69,43 +35,13 @@ const parseNum = (s: string) => {
   return Number.isFinite(n) ? n : NaN;
 };
 
-const EditableText: React.FC<{
-  value: string;
-  placeholder: string;
-  onChange: (v: string) => void;
-  className?: string;
-  label: string;
-}> = ({ value, placeholder, onChange, className = '', label }) => (
-  <input
-    defaultValue={value}
-    key={value}
-    placeholder={placeholder}
-    aria-label={label}
-    onBlur={(e) => e.target.value.trim() !== value && onChange(e.target.value.trim())}
-    onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-    className={`w-full min-w-0 bg-transparent border border-transparent hover:border-stone-700 focus:border-amber-400 rounded-md px-2 py-1.5 text-base sm:text-sm focus:outline-none ${className}`}
-  />
-);
-
 export const NotesSection: React.FC = () => {
   const [base, setBase] = useState<BaseStats>(loadBase);
   const updateBase = (b: BaseStats) => {
     setBase(b);
     saveBase(b);
   };
-  const [list, setList] = useState<Equivalence[]>(load);
   const [saved, setSaved] = useState(true);
-
-  const update = (next: Equivalence[]) => {
-    setList(next);
-    setSaved(save(next));
-  };
-
-  const edit = (id: string, patch: Partial<Equivalence>) =>
-    update(list.map((e) => (e.id === id ? { ...e, ...patch } : e)));
-
-  const add = () =>
-    update([...list, { id: `n-${Date.now().toString(36)}`, left: '', right: '' }]);
 
   // Testes de Dano pelas Costas: só os valores que você mede
   const [tests, setTests] = useState<BackTest[]>(loadTests);
@@ -143,6 +79,7 @@ export const NotesSection: React.FC = () => {
     [tests]
   );
   const maxGain = Math.max(0.0001, ...rows.map((r) => r.gain ?? 0));
+  const backPoints = useMemo(() => tests.map((t) => ({ back: t.back, damage: t.damage })), [tests]);
 
   return (
     <div className="space-y-6">
@@ -155,78 +92,7 @@ export const NotesSection: React.FC = () => {
 
       <BaseStatsPanel base={base} onChange={updateBase} />
 
-      {/* Equivalências */}
-      <section className="rounded-2xl bg-stone-900/70 border border-stone-800 p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="font-bold text-stone-100 flex items-center gap-2">
-            <Equal className="w-4 h-4 text-amber-300" />
-            Equivalências
-          </h3>
-          <button
-            type="button"
-            onClick={add}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 text-stone-950 font-bold text-sm px-3 py-2 hover:bg-amber-300 cursor-pointer min-h-10"
-          >
-            <Plus className="w-4 h-4" />
-            Adicionar
-          </button>
-        </div>
-
-        {list.length === 0 ? (
-          <p className="text-sm text-stone-400">Nenhuma anotação. Clique em "Adicionar" para registrar uma.</p>
-        ) : (
-          <ul className="space-y-2">
-            {list.map((e) => (
-              <li
-                key={e.id}
-                className="rounded-xl bg-stone-950/60 border border-stone-800 p-2 sm:p-3 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1"
-              >
-                <EditableText
-                  label="Status"
-                  value={e.left}
-                  placeholder="Ex: 10% de Dano Crítico"
-                  onChange={(v) => edit(e.id, { left: v })}
-                  className="font-semibold text-amber-100"
-                />
-                <span className="hidden sm:block text-amber-300 font-bold px-1" aria-hidden="true">
-                  =
-                </span>
-                <span className="sm:hidden row-start-2 text-xs text-amber-300 font-bold pl-2" aria-hidden="true">
-                  equivale a
-                </span>
-                <EditableText
-                  label="Equivale a"
-                  value={e.right}
-                  placeholder="Ex: 750 de Ataque"
-                  onChange={(v) => edit(e.id, { right: v })}
-                  className="font-semibold text-stone-50 col-span-2 sm:col-span-1 row-start-3 sm:row-start-auto"
-                />
-                <button
-                  type="button"
-                  onClick={() => update(list.filter((x) => x.id !== e.id))}
-                  aria-label="Apagar anotação"
-                  className="row-start-1 col-start-2 sm:col-start-auto sm:row-start-auto w-10 h-10 flex items-center justify-center rounded-lg text-stone-500 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-                <div className="col-span-2 sm:col-span-4">
-                  <EditableText
-                    label="Observação"
-                    value={e.note ?? ''}
-                    placeholder="Observação (opcional)"
-                    onChange={(v) => edit(e.id, { note: v || undefined })}
-                    className="text-xs text-stone-400"
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="text-[11px] text-stone-500">
-          Clique em um texto para editar. As anotações ficam salvas neste navegador.
-          {!saved && <span className="text-amber-300"> Este navegador não deixou salvar.</span>}
-        </p>
-      </section>
+      <EquivalencePanel base={base} tests={backPoints} />
 
       {/* Testes de Dano pelas Costas */}
       <section className="rounded-2xl frame-gold bg-stone-900/80 p-4 sm:p-5 space-y-4">
@@ -348,7 +214,7 @@ export const NotesSection: React.FC = () => {
         </p>
       </section>
 
-      <DamageComparator base={base} tests={tests.map((t) => ({ back: t.back, damage: t.damage }))} />
+      <DamageComparator base={base} tests={backPoints} />
     </div>
   );
 };
