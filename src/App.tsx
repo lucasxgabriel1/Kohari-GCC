@@ -4,10 +4,11 @@ import { StatRuneSection } from './components/StatRuneSection';
 import { GuidesSection } from './components/GuidesSection';
 import { StatusSection } from './components/StatusSection';
 import { NotesSection } from './components/NotesSection';
-import { BookOpen, BarChart3, NotebookPen, Menu, X } from 'lucide-react';
+import { DailiesSection } from './components/DailiesSection';
+import { BookOpen, BarChart3, NotebookPen, CalendarCheck, Menu, X } from 'lucide-react';
 import { RuneIcon } from './components/RuneIcon';
 
-export type MainRuneSlot = 'skill' | 'stat' | 'status' | 'notes' | 'guides';
+export type MainRuneSlot = 'skill' | 'stat' | 'status' | 'notes' | 'dailies' | 'guides';
 
 const SLOTS: {
   id: MainRuneSlot;
@@ -19,12 +20,13 @@ const SLOTS: {
   { id: 'stat', label: 'Runa de atributo', hint: 'Comparar duas runas', icon: 'stat' },
   { id: 'status', label: 'Status', hint: 'Status de cada personagem' },
   { id: 'notes', label: 'Anotações', hint: 'Equivalências e testes de dano' },
+  { id: 'dailies', label: 'Diárias e semanais', hint: 'Void e 10F de cada personagem' },
   { id: 'guides', label: 'Guias', hint: 'Runas recomendadas por classe' },
 ];
 
 const readSlotFromHash = (): MainRuneSlot => {
   const h = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
-  return h === 'stat' || h === 'guides' || h === 'skill' || h === 'status' || h === 'notes' ? h : 'skill';
+  return h === 'stat' || h === 'guides' || h === 'skill' || h === 'status' || h === 'notes' || h === 'dailies' ? h : 'skill';
 };
 
 const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => {
@@ -101,6 +103,8 @@ const SidebarContent: React.FC<{
                 <BarChart3 className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
               ) : slot.id === 'notes' ? (
                 <NotebookPen className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
+              ) : slot.id === 'dailies' ? (
+                <CalendarCheck className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
               ) : (
                 <BookOpen className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
               )}
@@ -223,6 +227,8 @@ export default function App() {
             <StatusSection />
           ) : selectedSlot === 'notes' ? (
             <NotesSection />
+          ) : selectedSlot === 'dailies' ? (
+            <DailiesSection />
           ) : (
             <GuidesSection />
           )}
