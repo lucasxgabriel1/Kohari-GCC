@@ -25,6 +25,17 @@ interface ChecklistState {
 }
 
 const KEY = 'kohari-diarias-semanais-v1';
+const VIEW_KEY = 'kohari-diarias-filtro-v1';
+type View = 'todos' | Period;
+
+const loadView = (): View => {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    return v === 'semanal' || v === 'diario' ? v : 'todos';
+  } catch {
+    return 'todos';
+  }
+};
 
 const DEFAULT_STATE: ChecklistState = {
   contents: [
@@ -107,6 +118,15 @@ export const DailiesSection: React.FC = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [newName, setNewName] = useState('');
   const [newPeriod, setNewPeriod] = useState<Period>('diario');
+  const [view, setViewState] = useState<View>(loadView);
+  const setView = (v: View) => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* ignora */
+    }
+  };
 
   // atualiza o relógio a cada minuto (zera as caixinhas na hora da renovação)
   useEffect(() => {
@@ -124,13 +144,14 @@ export const DailiesSection: React.FC = () => {
   };
 
   // semanais primeiro, depois diários (na ordem em que foram cadastrados)
-  const contents = useMemo(
+  const allContents = useMemo(
     () => [
       ...state.contents.filter((c) => c.period === 'semanal'),
       ...state.contents.filter((c) => c.period === 'diario'),
     ],
     [state.contents]
   );
+  const contents = view === 'todos' ? allContents : allContents.filter((c) => c.period === view);
 
   const isDone = (c: ContentDef, charId: string) => {
     const at = state.checks[c.id]?.[charId];
@@ -230,7 +251,7 @@ export const DailiesSection: React.FC = () => {
           <div className="space-y-3">
             <h3 className="font-bold text-stone-100">Conteúdos</h3>
             <ul className="space-y-1.5">
-              {contents.map((c) => (
+              {allContents.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-2 rounded-lg bg-stone-950/60 border border-stone-800 px-3 py-1.5">
                   <span className="text-sm text-stone-100">
                     {c.name} <span className="text-xs text-stone-500">· {c.period === 'semanal' ? 'semanal' : 'diário'}</span>
@@ -281,6 +302,34 @@ export const DailiesSection: React.FC = () => {
         </section>
       )}
 
+      {/* Filtro: todos, semanais ou diários */}
+      <div role="tablist" aria-label="Mostrar conteúdos" className="inline-flex rounded-xl border border-stone-800 bg-stone-900/70 p-1 gap-1">
+        {(
+          [
+            ['todos', 'Todos'],
+            ['semanal', 'Semanais'],
+            ['diario', 'Diários'],
+          ] as [View, string][]
+        ).map(([v, label]) => {
+          const n = v === 'todos' ? allContents.length : allContents.filter((c) => c.period === v).length;
+          const active = view === v;
+          return (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setView(v)}
+              className={`px-3.5 py-2 rounded-lg text-sm font-semibold cursor-pointer min-h-10 ${
+                active ? 'bg-amber-400 text-stone-950' : 'text-stone-300 hover:bg-stone-800'
+              }`}
+            >
+              {label} <span className={active ? 'text-stone-800' : 'text-stone-500'}>({n})</span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Resumo por conteúdo */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         {contents.map((c) => {
@@ -307,10 +356,14 @@ export const DailiesSection: React.FC = () => {
 
       {/* Checklist */}
       {contents.length === 0 ? (
-        <p className="text-sm text-stone-400">Nenhum conteúdo cadastrado. Clique em "Configurar" para adicionar.</p>
+        <p className="text-sm text-stone-400">
+          {allContents.length === 0
+            ? 'Nenhum conteúdo cadastrado. Clique em "Configurar" para adicionar.'
+            : `Nenhum conteúdo ${view === 'semanal' ? 'semanal' : 'diário'} cadastrado. Clique em "Configurar" para adicionar.`}
+        </p>
       ) : (
-        <div className="rounded-2xl border border-stone-800 bg-stone-900/60 overflow-x-auto">
-          <table className="w-full text-sm border-collapse">
+        <div className={`rounded-2xl border border-stone-800 bg-stone-900/60 overflow-x-auto ${contents.length <= 2 ? 'w-fit max-w-full' : ''}`}>
+          <table className={`text-sm border-collapse ${contents.length <= 2 ? '' : 'w-full'}`}>
             <thead>
               <tr className="text-xs text-stone-400">
                 <th rowSpan={2} className="sticky left-0 z-10 bg-stone-900 text-left font-semibold px-3 py-2 border-b border-stone-800 min-w-32 sm:min-w-40">
@@ -334,7 +387,7 @@ export const DailiesSection: React.FC = () => {
                   return (
                     <th
                       key={c.id}
-                      className={`px-2 py-2 font-semibold border-b border-stone-800 min-w-20 ${firstDaily ? 'border-l border-stone-800' : ''}`}
+                      className={`px-2 py-2 font-semibold border-b border-stone-800 min-w-24 ${firstDaily ? 'border-l border-stone-800' : ''}`}
                     >
                       <span className="block text-stone-100">{c.name}</span>
                       <button
