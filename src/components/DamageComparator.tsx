@@ -161,7 +161,18 @@ function fitBack(points: BackPoint[]): { a: number; s: number } | null {
   return s > 0 ? { a, s } : null;
 }
 
-type Option = { key: BaseKey; amount: string };
+type CmpKey = BaseKey | 'comboRaiva';
+type Option = { key: CmpKey; amount: string };
+
+/** Cada combo de Raiva dá +5% de dano (1 combo = 5%, 2 combos = 10%) */
+const RAIVA_POR_COMBO = 5;
+
+const COMPARE_OPTIONS: { key: CmpKey; label: string; pct: boolean }[] = [
+  ...BASE_FIELDS,
+  { key: 'comboRaiva', label: 'Combo de Raiva', pct: false },
+];
+
+const combosLabel = (n: string) => `${n} ${n === '1' ? 'combo' : 'combos'} de raiva`;
 
 /**
  * Quanto % o dano aumenta com +amount no status, a partir da base.
@@ -222,7 +233,8 @@ const OptionCard: React.FC<{
   winner: boolean;
   maxGain: number;
 }> = ({ title, opt, onChange, result, winner, maxGain }) => {
-  const pct = BASE_FIELDS.find((f) => f.key === opt.key)!.pct;
+  const pct = COMPARE_OPTIONS.find((f) => f.key === opt.key)!.pct;
+  const isCombo = opt.key === 'comboRaiva';
   return (
     <div
       className={`rounded-xl border p-4 space-y-3 ${
@@ -240,21 +252,38 @@ const OptionCard: React.FC<{
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-stone-400 font-mono text-lg">+</span>
-        <input
-          value={opt.amount}
-          onChange={(e) => onChange({ ...opt, amount: e.target.value })}
-          inputMode="decimal"
-          aria-label={`${title}: quantidade`}
-          className="w-28 bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-lg px-3 py-2 text-base font-mono font-bold text-stone-50 focus:outline-none"
-        />
+        {isCombo ? (
+          <select
+            value={opt.amount}
+            onChange={(e) => onChange({ ...opt, amount: e.target.value })}
+            aria-label={`${title}: quantidade de combos`}
+            className="w-28 bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-lg px-2 py-2 text-base font-mono font-bold text-stone-50 focus:outline-none"
+          >
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        ) : (
+          <input
+            value={opt.amount}
+            onChange={(e) => onChange({ ...opt, amount: e.target.value })}
+            inputMode="decimal"
+            aria-label={`${title}: quantidade`}
+            className="w-28 bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-lg px-3 py-2 text-base font-mono font-bold text-stone-50 focus:outline-none"
+          />
+        )}
         {pct && <span className="text-stone-400 font-mono">%</span>}
         <select
           value={opt.key}
-          onChange={(e) => onChange({ ...opt, key: e.target.value as BaseKey })}
+          onChange={(e) => {
+            const key = e.target.value as CmpKey;
+            // combo de Raiva só aceita 1 ou 2
+            const amount = key === 'comboRaiva' && opt.amount !== '1' && opt.amount !== '2' ? '1' : opt.amount;
+            onChange({ key, amount });
+          }}
           aria-label={`${title}: status`}
           className="flex-1 min-w-36 bg-stone-950 border border-stone-700 focus:border-amber-400 rounded-lg px-2 py-2 text-sm text-stone-100 focus:outline-none"
         >
-          {BASE_FIELDS.map((f) => (
+          {COMPARE_OPTIONS.map((f) => (
             <option key={f.key} value={f.key}>
               {f.label}
             </option>
@@ -288,8 +317,14 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
 
   const amountA = parseNum(a.amount);
   const amountB = parseNum(b.amount);
-  const ra = Number.isFinite(amountA) && amountA > 0 ? gainPercent(a.key, amountA, base, fit) : { how: '' };
-  const rb = Number.isFinite(amountB) && amountB > 0 ? gainPercent(b.key, amountB, base, fit) : { how: '' };
+  const gainFor = (o: Option, amount: number) =>
+    !Number.isFinite(amount) || amount <= 0
+      ? { how: '' }
+      : o.key === 'comboRaiva'
+      ? { gain: RAIVA_POR_COMBO * amount, how: `com +${RAIVA_POR_COMBO}% de dano por combo de Raiva` }
+      : gainPercent(o.key, amount, base, fit);
+  const ra = gainFor(a, amountA);
+  const rb = gainFor(b, amountB);
   const both = ra.gain !== undefined && rb.gain !== undefined;
   const maxGain = Math.max(0.0001, ra.gain ?? 0, rb.gain ?? 0);
   const tie = both && Math.abs(ra.gain! - rb.gain!) < 0.005;
@@ -297,12 +332,14 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
   const bWins = both && !tie && rb.gain! > ra.gain!;
 
   const label = (o: Option) => {
+    if (o.key === 'comboRaiva') return `+${combosLabel(o.amount)}`;
     const f = BASE_FIELDS.find((x) => x.key === o.key)!;
     return `+${o.amount}${f.pct ? '%' : ''} de ${f.label}`;
   };
 
   // "2800 de ataque" / "12,5% de dano pelas costas"
   const shortLabel = (o: Option) => {
+    if (o.key === 'comboRaiva') return combosLabel(o.amount);
     const f = BASE_FIELDS.find((x) => x.key === o.key)!;
     return `${o.amount}${f.pct ? '%' : ''} de ${f.label.toLowerCase()}`;
   };
@@ -333,14 +370,15 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
             </>
           ) : (
             <>
-              <strong className="text-amber-200">{shortLabel(aWins ? a : b)}</strong> causa{' '}
+              <strong className="text-amber-200">{shortLabel(aWins ? a : b)}</strong>{' '}
+              {(aWins ? a : b).key === 'comboRaiva' && (aWins ? a : b).amount === '2' ? 'causam' : 'causa'}{' '}
               <strong className="font-mono text-amber-200">
                 {formatNumberBR(
                   ((1 + Math.max(ra.gain!, rb.gain!) / 100) / (1 + Math.min(ra.gain!, rb.gain!) / 100) - 1) * 100,
                   2,
                   2
                 )}
-                % mais de dano
+                % a mais de dano
               </strong>
             </>
           )}
