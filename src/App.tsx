@@ -20,7 +20,7 @@ const SLOTS: {
   { id: 'stat', label: 'Runa de atributo', hint: 'Comparar duas runas', icon: 'stat' },
   { id: 'status', label: 'Status', hint: 'Status de cada personagem' },
   { id: 'notes', label: 'Anotações', hint: 'Equivalências e testes de dano' },
-  { id: 'dailies', label: 'Diárias e semanais', hint: 'Void e 10F de cada personagem' },
+  { id: 'dailies', label: 'Diárias e semanais', hint: 'Void, 10F e sets por personagem' },
   { id: 'guides', label: 'Guias', hint: 'Runas recomendadas por classe' },
 ];
 
