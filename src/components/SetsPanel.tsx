@@ -39,17 +39,43 @@ const CATS: { id: PieceCat; label: string; color: string }[] = [
 ];
 const CAT_SINGULAR: Record<PieceCat, string> = { arma: 'Arma', armadura: 'Armadura', acessorio: 'Acessório' };
 
+const VOID_PIECES: Piece[] = [
+  { id: 'arma', name: 'Arma', cat: 'arma' },
+  { id: 'elmo', name: 'Elmo', cat: 'armadura' },
+  { id: 'cota', name: 'Cota', cat: 'armadura' },
+  { id: 'calca', name: 'Calça', cat: 'armadura' },
+  { id: 'luva', name: 'Luva', cat: 'armadura' },
+  { id: 'bota', name: 'Bota', cat: 'armadura' },
+  { id: 'capa', name: 'Capa', cat: 'armadura' },
+  { id: 'diadema', name: 'Diadema', cat: 'acessorio' },
+  { id: 'mascara', name: 'Máscara', cat: 'acessorio' },
+  { id: 'asa', name: 'Asa', cat: 'acessorio' },
+  { id: 'faca', name: 'Faca', cat: 'acessorio' },
+  { id: 'escudo', name: 'Escudo', cat: 'acessorio' },
+];
+
+/** Atualiza o set Void salvo para a lista completa de peças, na ordem certa,
+ *  mantendo as marcações e as peças extras que a pessoa criou */
+const upgradeVoid = (sets: GearSet[]): GearSet[] =>
+  sets.map((set) => {
+    if (set.id !== 'void') return set;
+    const known = new Set(VOID_PIECES.map((p) => p.id));
+    const extras = set.pieces.filter((p) => !known.has(p.id));
+    const merged = VOID_PIECES.map((p) => set.pieces.find((q) => q.id === p.id) ?? p);
+    // extras entram no fim do grupo (tipo) delas
+    const out: Piece[] = [];
+    (['arma', 'armadura', 'acessorio'] as PieceCat[]).forEach((cat) => {
+      out.push(...merged.filter((p) => p.cat === cat), ...extras.filter((p) => p.cat === cat));
+    });
+    return { ...set, pieces: out };
+  });
+
 const DEFAULT: SetsState = {
   sets: [
     {
       id: 'void',
       name: 'Void',
-      pieces: [
-        { id: 'arma', name: 'Arma', cat: 'arma' },
-        { id: 'calca', name: 'Calça', cat: 'armadura' },
-        { id: 'bota', name: 'Bota', cat: 'armadura' },
-        { id: 'diadema', name: 'Diadema', cat: 'acessorio' },
-      ],
+      pieces: VOID_PIECES,
     },
   ],
   owned: {},
@@ -62,7 +88,7 @@ const load = (): SetsState => {
     if (!raw) return DEFAULT;
     const p = JSON.parse(raw);
     return {
-      sets: Array.isArray(p.sets) ? p.sets : DEFAULT.sets,
+      sets: Array.isArray(p.sets) ? (p.voidV2 ? p.sets : upgradeVoid(p.sets)) : DEFAULT.sets,
       owned: p.owned && typeof p.owned === 'object' ? p.owned : {},
       selected: typeof p.selected === 'string' ? p.selected : null,
     };
@@ -90,7 +116,7 @@ export const SetsPanel: React.FC = () => {
   const update = (next: SetsState) => {
     setState(next);
     try {
-      localStorage.setItem(KEY, JSON.stringify(next));
+      localStorage.setItem(KEY, JSON.stringify({ ...next, voidV2: true }));
     } catch {
       /* sem armazenamento */
     }
@@ -323,7 +349,7 @@ export const SetsPanel: React.FC = () => {
                       const n = GC_CHARACTERS.filter((c) => has(current, p, c.id)).length;
                       const allKeys = GC_CHARACTERS.flatMap((c) => Array.from({ length: slotsFor(p, c.id) }, (_, i) => slotKey(c.id, i + 1)));
                       return (
-                        <th key={p.id} className={`px-2 py-2 font-semibold border-b border-stone-800 min-w-24 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                        <th key={p.id} className={`px-1 py-2 font-semibold border-b border-stone-800 min-w-[3.6rem] ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                           <span className="block text-stone-100">{p.name}</span>
                           <span className="block text-[10px] text-stone-500 font-mono">
                             {n}/{total}
@@ -364,11 +390,11 @@ export const SetsPanel: React.FC = () => {
                           const slots = slotsFor(p, ch.id);
                           if (slots > 1) {
                             return (
-                              <td key={p.id} className={`text-center px-2 py-1.5 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                              <td key={p.id} className={`text-center px-1 py-1.5 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                                 <span
                                   role="group"
                                   aria-label={`${p.name} ${current.name} de ${ch.name}: ${gotOf(current, p, ch.id)} de ${slots}`}
-                                  className={`inline-flex gap-1 rounded-lg p-0.5 ${ok ? 'bg-emerald-400/15 ring-1 ring-emerald-400/50' : ''}`}
+                                  className={`inline-flex gap-0.5 rounded-lg p-0.5 ${ok ? 'bg-emerald-400/15 ring-1 ring-emerald-400/50' : ''}`}
                                 >
                                   {Array.from({ length: slots }, (_, i) => {
                                     const k = slotKey(ch.id, i + 1);
@@ -382,7 +408,7 @@ export const SetsPanel: React.FC = () => {
                                         aria-label={`${p.name} ${i + 1} ${current.name} de ${ch.name}`}
                                         title={`${p.name} ${i + 1}`}
                                         onClick={() => setKeys(current, p.id, [k], !on)}
-                                        className={`w-7 h-8 inline-flex items-center justify-center rounded-md border-2 text-[11px] font-bold cursor-pointer ${
+                                        className={`w-6 h-8 inline-flex items-center justify-center rounded-md border-2 text-[11px] font-bold cursor-pointer ${
                                           on ? 'bg-emerald-400 border-emerald-300 text-stone-950' : 'border-stone-700 bg-stone-950/60 text-stone-500 hover:border-emerald-400/70'
                                         }`}
                                       >
@@ -395,14 +421,14 @@ export const SetsPanel: React.FC = () => {
                             );
                           }
                           return (
-                            <td key={p.id} className={`text-center px-2 py-1.5 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                            <td key={p.id} className={`text-center px-1 py-1.5 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                               <button
                                 type="button"
                                 role="checkbox"
                                 aria-checked={ok}
                                 aria-label={`${p.name} ${current.name} de ${ch.name}`}
                                 onClick={() => setKeys(current, p.id, [ch.id], !ok)}
-                                className={`w-9 h-9 inline-flex items-center justify-center rounded-lg border-2 cursor-pointer ${
+                                className={`w-8 h-8 inline-flex items-center justify-center rounded-lg border-2 cursor-pointer ${
                                   ok ? 'bg-emerald-400 border-emerald-300 text-stone-950' : 'border-stone-700 bg-stone-950/60 hover:border-emerald-400/70'
                                 }`}
                               >
