@@ -26,6 +26,12 @@ interface SetsState {
 
 const KEY = 'kohari-sets-v1';
 
+/** Personagens com 4 armas (uma por classe): a coluna de arma mostra 4 caixinhas */
+const FOUR_WEAPONS = new Set(['arme', 'amy', 'jin', 'elesis', 'lire', 'ryan', 'mari', 'sieghart', 'ronan', 'lass']);
+const slotsFor = (piece: { cat: PieceCat }, charId: string) => (piece.cat === 'arma' && FOUR_WEAPONS.has(charId) ? 4 : 1);
+/** a 1ª arma usa a chave antiga (id do personagem); as outras, "id#2", "id#3", "id#4" */
+const slotKey = (charId: string, slot: number) => (slot === 1 ? charId : `${charId}#${slot}`);
+
 const CATS: { id: PieceCat; label: string; color: string }[] = [
   { id: 'arma', label: 'Armas', color: 'text-rose-300' },
   { id: 'armadura', label: 'Armaduras', color: 'text-emerald-300' },
@@ -93,19 +99,32 @@ export const SetsPanel: React.FC = () => {
   const current = state.sets.find((s) => s.id === state.selected) ?? null;
   const total = GC_CHARACTERS.length;
 
-  const has = (set: GearSet, pieceId: string, charId: string) => !!state.owned[set.id]?.[pieceId]?.[charId];
-  const setProgress = (set: GearSet) => {
-    const max = set.pieces.length * total;
+  const hasSlot = (set: GearSet, pieceId: string, key: string) => !!state.owned[set.id]?.[pieceId]?.[key];
+  /** quantas partes da peça o personagem já tem (0 a 1, ou 0 a 4 nas armas de quem tem 4) */
+  const gotOf = (set: GearSet, p: Piece, charId: string) => {
     let n = 0;
-    set.pieces.forEach((p) => GC_CHARACTERS.forEach((c) => has(set, p.id, c.id) && n++));
-    const complete = GC_CHARACTERS.filter((c) => set.pieces.length > 0 && set.pieces.every((p) => has(set, p.id, c.id))).length;
+    for (let i = 1; i <= slotsFor(p, charId); i++) if (hasSlot(set, p.id, slotKey(charId, i))) n++;
+    return n;
+  };
+  const has = (set: GearSet, p: Piece, charId: string) => gotOf(set, p, charId) === slotsFor(p, charId);
+  const setProgress = (set: GearSet) => {
+    let n = 0;
+    let max = 0;
+    set.pieces.forEach((p) =>
+      GC_CHARACTERS.forEach((c) => {
+        n += gotOf(set, p, c.id);
+        max += slotsFor(p, c.id);
+      })
+    );
+    const complete = GC_CHARACTERS.filter((c) => set.pieces.length > 0 && set.pieces.every((p) => has(set, p, c.id))).length;
     return { n, max, complete };
   };
 
-  const setPiece = (set: GearSet, pieceId: string, chars: string[], value: boolean) => {
+  /** marca/desmarca chaves (personagem ou personagem#arma) de uma peça */
+  const setKeys = (set: GearSet, pieceId: string, keys: string[], value: boolean) => {
     const bySet = { ...(state.owned[set.id] ?? {}) };
     const col = { ...(bySet[pieceId] ?? {}) };
-    chars.forEach((id) => (value ? (col[id] = true) : delete col[id]));
+    keys.forEach((k) => (value ? (col[k] = true) : delete col[k]));
     bySet[pieceId] = col;
     update({ ...state, owned: { ...state.owned, [set.id]: bySet } });
   };
@@ -301,7 +320,8 @@ export const SetsPanel: React.FC = () => {
                   </tr>
                   <tr className="text-xs">
                     {ordered.map((p) => {
-                      const n = GC_CHARACTERS.filter((c) => has(current, p.id, c.id)).length;
+                      const n = GC_CHARACTERS.filter((c) => has(current, p, c.id)).length;
+                      const allKeys = GC_CHARACTERS.flatMap((c) => Array.from({ length: slotsFor(p, c.id) }, (_, i) => slotKey(c.id, i + 1)));
                       return (
                         <th key={p.id} className={`px-2 py-2 font-semibold border-b border-stone-800 min-w-24 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                           <span className="block text-stone-100">{p.name}</span>
@@ -310,7 +330,7 @@ export const SetsPanel: React.FC = () => {
                           </span>
                           <button
                             type="button"
-                            onClick={() => setPiece(current, p.id, GC_CHARACTERS.map((c) => c.id), n < total)}
+                            onClick={() => setKeys(current, p.id, allKeys, n < total)}
                             className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-stone-500 hover:text-amber-300 cursor-pointer"
                           >
                             {n < total ? <Check className="w-3 h-3" /> : <RotateCcw className="w-3 h-3" />}
@@ -323,8 +343,9 @@ export const SetsPanel: React.FC = () => {
                 </thead>
                 <tbody>
                   {GC_CHARACTERS.map((ch) => {
-                    const got = ordered.filter((p) => has(current, p.id, ch.id)).length;
-                    const complete = got === ordered.length;
+                    const got = ordered.reduce((a, p) => a + gotOf(current, p, ch.id), 0);
+                    const need = ordered.reduce((a, p) => a + slotsFor(p, ch.id), 0);
+                    const complete = got === need;
                     return (
                       <tr key={ch.id} className="border-b border-stone-800/60 last:border-b-0 hover:bg-stone-800/30">
                         <td className="sticky left-0 z-10 bg-stone-900 px-3 py-1.5">
@@ -333,13 +354,46 @@ export const SetsPanel: React.FC = () => {
                             <span className="min-w-0">
                               <span className={`block font-semibold ${complete ? 'text-emerald-300' : 'text-stone-100'}`}>{ch.name}</span>
                               <span className={`block text-[11px] ${complete ? 'text-emerald-400/80 font-semibold' : 'text-stone-500'}`}>
-                                {complete ? 'Set completo' : `${got}/${ordered.length}`}
+                                {complete ? 'Set completo' : `${got}/${need}`}
                               </span>
                             </span>
                           </span>
                         </td>
                         {ordered.map((p) => {
-                          const ok = has(current, p.id, ch.id);
+                          const ok = has(current, p, ch.id);
+                          const slots = slotsFor(p, ch.id);
+                          if (slots > 1) {
+                            return (
+                              <td key={p.id} className={`text-center px-2 py-1.5 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                                <span
+                                  role="group"
+                                  aria-label={`${p.name} ${current.name} de ${ch.name}: ${gotOf(current, p, ch.id)} de ${slots}`}
+                                  className={`inline-flex gap-1 rounded-lg p-0.5 ${ok ? 'bg-emerald-400/15 ring-1 ring-emerald-400/50' : ''}`}
+                                >
+                                  {Array.from({ length: slots }, (_, i) => {
+                                    const k = slotKey(ch.id, i + 1);
+                                    const on = hasSlot(current, p.id, k);
+                                    return (
+                                      <button
+                                        key={k}
+                                        type="button"
+                                        role="checkbox"
+                                        aria-checked={on}
+                                        aria-label={`${p.name} ${i + 1} ${current.name} de ${ch.name}`}
+                                        title={`${p.name} ${i + 1}`}
+                                        onClick={() => setKeys(current, p.id, [k], !on)}
+                                        className={`w-7 h-8 inline-flex items-center justify-center rounded-md border-2 text-[11px] font-bold cursor-pointer ${
+                                          on ? 'bg-emerald-400 border-emerald-300 text-stone-950' : 'border-stone-700 bg-stone-950/60 text-stone-500 hover:border-emerald-400/70'
+                                        }`}
+                                      >
+                                        {on ? <Check className="w-4 h-4" strokeWidth={3} /> : i + 1}
+                                      </button>
+                                    );
+                                  })}
+                                </span>
+                              </td>
+                            );
+                          }
                           return (
                             <td key={p.id} className={`text-center px-2 py-1.5 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                               <button
@@ -347,7 +401,7 @@ export const SetsPanel: React.FC = () => {
                                 role="checkbox"
                                 aria-checked={ok}
                                 aria-label={`${p.name} ${current.name} de ${ch.name}`}
-                                onClick={() => setPiece(current, p.id, [ch.id], !ok)}
+                                onClick={() => setKeys(current, p.id, [ch.id], !ok)}
                                 className={`w-9 h-9 inline-flex items-center justify-center rounded-lg border-2 cursor-pointer ${
                                   ok ? 'bg-emerald-400 border-emerald-300 text-stone-950' : 'border-stone-700 bg-stone-950/60 hover:border-emerald-400/70'
                                 }`}
