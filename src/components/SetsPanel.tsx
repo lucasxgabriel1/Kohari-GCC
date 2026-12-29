@@ -335,7 +335,7 @@ export const SetsPanel: React.FC = () => {
               <table className={`text-sm border-collapse ${ordered.length <= 2 ? '' : 'w-full'}`}>
                 <thead>
                   <tr className="text-xs">
-                    <th rowSpan={2} className="sticky left-0 z-10 bg-stone-900 text-left font-semibold text-stone-400 px-3 py-2 border-b border-stone-800 min-w-32 sm:min-w-40">
+                    <th rowSpan={2} className="sticky left-0 z-10 bg-stone-900 text-left font-semibold text-stone-400 px-3 2xl:px-4 py-2 border-b border-stone-800 min-w-32 sm:min-w-40 2xl:min-w-48">
                       Personagem
                     </th>
                     {groups.map((g, i) => (
@@ -349,7 +349,7 @@ export const SetsPanel: React.FC = () => {
                       const n = GC_CHARACTERS.filter((c) => has(current, p, c.id)).length;
                       const allKeys = GC_CHARACTERS.flatMap((c) => Array.from({ length: slotsFor(p, c.id) }, (_, i) => slotKey(c.id, i + 1)));
                       return (
-                        <th key={p.id} className={`px-1 2xl:px-1.5 py-2.5 font-semibold border-b border-stone-800 min-w-[3.6rem] 2xl:min-w-[4.5rem] ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                        <th key={p.id} className={`px-1 2xl:px-2 py-2.5 2xl:py-3 font-semibold border-b border-stone-800 min-w-[3.6rem] 2xl:min-w-[5rem] ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                           <span className="block text-sm text-stone-100">{p.name}</span>
                           <span className="block text-[10px] text-stone-500 font-mono">
                             {n}/{total}
@@ -374,9 +374,9 @@ export const SetsPanel: React.FC = () => {
                     const complete = got === need;
                     return (
                       <tr key={ch.id} className="border-b border-stone-800/60 last:border-b-0 hover:bg-stone-800/30">
-                        <td className="sticky left-0 z-10 bg-stone-900 px-3 py-1.5">
+                        <td className="sticky left-0 z-10 bg-stone-900 px-3 2xl:px-4 py-1.5 2xl:py-2.5">
                           <span className="flex items-center gap-2.5">
-                            <Portrait char={ch} size={40} />
+                            <Portrait char={ch} size={44} />
                             <span className="min-w-0">
                               <span className={`block font-semibold ${complete ? 'text-emerald-300' : 'text-stone-100'}`}>{ch.name}</span>
                               <span className={`block text-[11px] ${complete ? 'text-emerald-400/80 font-semibold' : 'text-stone-500'}`}>
@@ -390,11 +390,11 @@ export const SetsPanel: React.FC = () => {
                           const slots = slotsFor(p, ch.id);
                           if (slots > 1) {
                             return (
-                              <td key={p.id} className={`text-center px-1 2xl:px-1.5 py-2 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                              <td key={p.id} className={`text-center px-1 2xl:px-2 py-2 2xl:py-3 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                                 <span
                                   role="group"
                                   aria-label={`${p.name} ${current.name} de ${ch.name}: ${gotOf(current, p, ch.id)} de ${slots}`}
-                                  className={`inline-flex gap-1 rounded-lg p-0.5 ${ok ? 'bg-emerald-400/15 ring-1 ring-emerald-400/50' : ''}`}
+                                  className={`inline-flex gap-1 2xl:gap-1.5 rounded-lg p-0.5 ${ok ? 'bg-emerald-400/15 ring-1 ring-emerald-400/50' : ''}`}
                                 >
                                   {Array.from({ length: slots }, (_, i) => {
                                     const k = slotKey(ch.id, i + 1);
@@ -408,7 +408,7 @@ export const SetsPanel: React.FC = () => {
                                         aria-label={`${p.name} ${i + 1} ${current.name} de ${ch.name}`}
                                         title={`${p.name} ${i + 1}`}
                                         onClick={() => setKeys(current, p.id, [k], !on)}
-                                        className={`w-7 h-9 2xl:w-8 2xl:h-10 inline-flex items-center justify-center rounded-md border-2 text-[11px] font-bold cursor-pointer ${
+                                        className={`w-7 h-9 2xl:w-9 2xl:h-11 inline-flex items-center justify-center rounded-md border-2 text-[11px] font-bold cursor-pointer ${
                                           on ? 'bg-emerald-400 border-emerald-300 text-stone-950' : 'border-stone-700 bg-stone-950/60 text-stone-500 hover:border-emerald-400/70'
                                         }`}
                                       >
@@ -421,14 +421,14 @@ export const SetsPanel: React.FC = () => {
                             );
                           }
                           return (
-                            <td key={p.id} className={`text-center px-1 2xl:px-1.5 py-2 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
+                            <td key={p.id} className={`text-center px-1 2xl:px-2 py-2 2xl:py-3 ${groupStarts.has(p.id) ? 'border-l border-stone-800' : ''}`}>
                               <button
                                 type="button"
                                 role="checkbox"
                                 aria-checked={ok}
                                 aria-label={`${p.name} ${current.name} de ${ch.name}`}
                                 onClick={() => setKeys(current, p.id, [ch.id], !ok)}
-                                className={`w-9 h-9 2xl:w-10 2xl:h-10 inline-flex items-center justify-center rounded-lg border-2 cursor-pointer ${
+                                className={`w-9 h-9 2xl:w-11 2xl:h-11 inline-flex items-center justify-center rounded-lg border-2 cursor-pointer ${
                                   ok ? 'bg-emerald-400 border-emerald-300 text-stone-950' : 'border-stone-700 bg-stone-950/60 hover:border-emerald-400/70'
                                 }`}
                               >

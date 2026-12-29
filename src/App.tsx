@@ -218,7 +218,7 @@ export default function App() {
       </div>
 
       <main className="flex-1 min-w-0">
-        <div className={`${selectedSlot === 'dailies' ? 'max-w-[1600px]' : 'max-w-6xl'} mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10`}>
+        <div className={`${selectedSlot === 'dailies' ? 'max-w-none 2xl:px-8' : 'max-w-6xl lg:px-10'} mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:py-10`}>
           {selectedSlot === 'skill' ? (
             <SkillRuneSection />
           ) : selectedSlot === 'stat' ? (
