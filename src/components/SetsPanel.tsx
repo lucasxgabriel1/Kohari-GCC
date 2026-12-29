@@ -335,7 +335,7 @@ export const SetsPanel: React.FC = () => {
               <table className={`text-sm border-collapse ${ordered.length <= 2 ? '' : 'w-full'}`}>
                 <thead>
                   <tr className="text-xs">
-                    <th rowSpan={2} className="sticky left-0 z-10 bg-stone-900 text-left font-semibold text-stone-400 px-3 2xl:px-4 py-2 border-b border-stone-800 min-w-32 sm:min-w-40 2xl:min-w-48">
+                    <th rowSpan={2} className="sticky left-0 z-10 bg-stone-900 text-left font-display font-bold text-base 2xl:text-lg text-stone-50 tracking-wide px-3 2xl:px-4 py-2 border-b border-stone-800 min-w-32 sm:min-w-40 2xl:min-w-48">
                       Personagem
                     </th>
                     {groups.map((g, i) => (

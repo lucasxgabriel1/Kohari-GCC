@@ -465,7 +465,7 @@ export const DailiesSection: React.FC = () => {
                   <tr className="text-xs text-stone-400">
                     <th
                       rowSpan={2}
-                      className="sticky left-0 z-10 bg-stone-900 text-left font-semibold px-3 py-2 border-b border-stone-800 min-w-32 sm:min-w-40"
+                      className="sticky left-0 z-10 bg-stone-900 text-left font-display font-bold text-base 2xl:text-lg text-stone-50 tracking-wide px-3 py-2 border-b border-stone-800 min-w-32 sm:min-w-40"
                     >
                       Personagem
                     </th>
