@@ -336,7 +336,7 @@ export const SetsPanel: React.FC = () => {
                 <thead>
                   <tr className="text-xs">
                     <th rowSpan={2} className="sticky left-0 z-10 bg-stone-900 text-left font-display font-bold text-base 2xl:text-lg text-stone-50 tracking-wide px-3 2xl:px-4 py-2 border-b border-stone-800 min-w-32 sm:min-w-40 2xl:min-w-48">
-                      Personagem
+                      Personagens
                     </th>
                     {groups.map((g, i) => (
                       <th key={g.id} colSpan={g.pieces.length} className={`px-2 pt-2 pb-1 font-bold ${g.color} border-b border-stone-800/60 ${i > 0 ? 'border-l border-stone-800' : ''}`}>
