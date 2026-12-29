@@ -70,6 +70,31 @@ const upgradeVoid = (sets: GearSet[]): GearSet[] =>
     return { ...set, pieces: out };
   });
 
+const EXTRA_DEFAULT_SETS: GearSet[] = [
+  {
+    id: 'caos',
+    name: 'Conjunto do Caos',
+    pieces: [
+      { id: 'piercing', name: 'Piercing do Caos', cat: 'acessorio' },
+      { id: 'brinco', name: 'Brinco do Caos', cat: 'acessorio' },
+    ],
+  },
+  {
+    id: 'clausto',
+    name: 'Clausto',
+    pieces: [
+      { id: 'clausto3', name: 'Clausto 3', cat: 'acessorio' },
+      { id: 'clausto4', name: 'Clausto 4', cat: 'acessorio' },
+    ],
+  },
+];
+
+/** Adiciona (uma vez só) os sets padrão novos para quem já tinha dados salvos */
+const addExtraDefaults = (sets: GearSet[]): GearSet[] => [
+  ...sets,
+  ...EXTRA_DEFAULT_SETS.filter((d) => !sets.some((s) => s.id === d.id)),
+];
+
 const DEFAULT: SetsState = {
   sets: [
     {
@@ -77,6 +102,7 @@ const DEFAULT: SetsState = {
       name: 'Void',
       pieces: VOID_PIECES,
     },
+    ...EXTRA_DEFAULT_SETS,
   ],
   owned: {},
   selected: 'void',
@@ -88,7 +114,12 @@ const load = (): SetsState => {
     if (!raw) return DEFAULT;
     const p = JSON.parse(raw);
     return {
-      sets: Array.isArray(p.sets) ? (p.voidV2 ? p.sets : upgradeVoid(p.sets)) : DEFAULT.sets,
+      sets: Array.isArray(p.sets)
+        ? (() => {
+            const base = p.voidV2 ? p.sets : upgradeVoid(p.sets);
+            return p.extrasV3 ? base : addExtraDefaults(base);
+          })()
+        : DEFAULT.sets,
       owned: p.owned && typeof p.owned === 'object' ? p.owned : {},
       selected: typeof p.selected === 'string' ? p.selected : null,
     };
@@ -116,7 +147,7 @@ export const SetsPanel: React.FC = () => {
   const update = (next: SetsState) => {
     setState(next);
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...next, voidV2: true }));
+      localStorage.setItem(KEY, JSON.stringify({ ...next, voidV2: true, extrasV3: true }));
     } catch {
       /* sem armazenamento */
     }
