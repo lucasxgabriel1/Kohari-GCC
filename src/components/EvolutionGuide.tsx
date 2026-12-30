@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Plus, Pencil, Trash2, ArrowUp, ArrowDown, X, Sparkles, ArrowLeft, Sprout, Swords, Crown, LucideIcon } from 'lucide-react';
+import { Check, Plus, Pencil, Trash2, ArrowUp, ArrowDown, X, Sparkles, ArrowLeft, Sprout, Swords, Crown, ChevronDown, LucideIcon } from 'lucide-react';
 
 export interface GuideStep {
   id: string;
@@ -25,9 +25,18 @@ interface GuideState {
 const KEY = 'kohari-guia-evolucao-v2';
 const OLD_KEY = 'kohari-guia-evolucao-v1';
 
-/** Guias padrão (os passos são preenchidos com o que o usuário passar) */
+const INICIANTE_STEPS: GuideStep[] = [
+  { id: 'ini-nivel-85', title: 'Upe todos os personagens para o nível 85' },
+  {
+    id: 'ini-despertar',
+    title: 'Desperte os bonecos',
+    tip: 'Despertar 10 bonecos para pegar todos os buffs, mas a recomendação é despertar todos os bonecos quando possível.',
+  },
+];
+
+/** Guias padrão */
 export const DEFAULT_GUIDES: Guide[] = [
-  { id: 'iniciante', title: 'Guia', highlight: 'Iniciante', subtitle: 'Primeiros passos no jogo', level: 'Iniciante', steps: [] },
+  { id: 'iniciante', title: 'Guia', highlight: 'Iniciante', subtitle: 'Primeiros passos no jogo', level: 'Iniciante', steps: INICIANTE_STEPS },
   { id: 'intermediario', title: 'Guia', highlight: 'Intermediário', subtitle: 'Fortalecendo os personagens', level: 'Intermediário', steps: [] },
   { id: 'endgame', title: 'Caminho para o', highlight: 'End Game', subtitle: 'Conteúdos mais difíceis', level: 'Avançado', steps: [] },
 ];
@@ -37,7 +46,13 @@ const load = (): GuideState => {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const p = JSON.parse(raw);
-      if (Array.isArray(p.guides)) return { guides: p.guides, done: p.done ?? {} };
+      if (Array.isArray(p.guides)) {
+        // guias salvos antes dos passos padrão: o Iniciante vazio recebe os passos padrão (uma vez)
+        const guides: Guide[] = p.seededV3
+          ? p.guides
+          : p.guides.map((g: Guide) => (g.id === 'iniciante' && g.steps.length === 0 ? { ...g, steps: INICIANTE_STEPS } : g));
+        return { guides, done: p.done ?? {} };
+      }
     }
     // versão anterior (lista única): os passos vão para o guia Iniciante
     const old = localStorage.getItem(OLD_KEY);
@@ -158,11 +173,12 @@ export const EvolutionGuide: React.FC = () => {
   const [openId, setOpenId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const update = (next: GuideState) => {
     setState(next);
     try {
-      localStorage.setItem(KEY, JSON.stringify(next));
+      localStorage.setItem(KEY, JSON.stringify({ ...next, seededV3: true }));
     } catch {
       /* sem armazenamento */
     }
@@ -306,18 +322,50 @@ export const EvolutionGuide: React.FC = () => {
                 isNext && !editMode ? 'border-amber-400/60 bg-amber-400/5' : isDone ? 'border-stone-800/70 bg-stone-900/40' : 'border-stone-800 bg-stone-900/70'
               }`}
             >
-              <span className={`mt-0.5 w-7 shrink-0 text-right font-mono text-sm font-bold ${isDone ? 'text-stone-600' : 'text-amber-300/80'}`}>{i + 1}.</span>
+              <span className={`mt-2.5 w-7 shrink-0 text-right font-mono text-sm font-bold ${isDone ? 'text-stone-600' : 'text-amber-300/80'}`}>{i + 1}.</span>
               <div className="flex-1 min-w-0">
-                <p className={`font-semibold leading-snug ${isDone ? 'text-stone-500 line-through decoration-stone-600' : 'text-stone-100'}`}>
-                  {s.title}
-                  {isNext && !editMode && (
-                    <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.5 align-middle text-[10px] font-bold tracking-wider text-amber-300">
-                      <Sparkles className="w-3 h-3" />
-                      PRÓXIMO
+                {(() => {
+                  const open = editMode || !!expanded[s.id];
+                  const title = (
+                    <span className={`font-semibold leading-snug ${isDone ? 'text-stone-500 line-through decoration-stone-600' : 'text-stone-100'}`}>
+                      {s.title}
+                      {isNext && !editMode && (
+                        <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.5 align-middle text-[10px] font-bold tracking-wider text-amber-300 no-underline">
+                          <Sparkles className="w-3 h-3" />
+                          PRÓXIMO
+                        </span>
+                      )}
                     </span>
-                  )}
-                </p>
-                {s.tip && <p className={`mt-1 text-sm whitespace-pre-line ${isDone ? 'text-stone-600' : 'text-stone-400'}`}>{s.tip}</p>}
+                  );
+                  return (
+                    <>
+                      {s.tip && !editMode ? (
+                        <button
+                          type="button"
+                          onClick={() => setExpanded((e) => ({ ...e, [s.id]: !e[s.id] }))}
+                          aria-expanded={open}
+                          className="group flex w-full items-center justify-between gap-3 text-left cursor-pointer min-h-10"
+                        >
+                          {title}
+                          <ChevronDown
+                            className={`w-5 h-5 shrink-0 text-stone-500 group-hover:text-amber-300 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                          />
+                        </button>
+                      ) : (
+                        <p className="min-h-10 flex items-center">{title}</p>
+                      )}
+                      {s.tip && open && (
+                        <p
+                          className={`mt-2 rounded-lg border-l-2 border-amber-400/50 bg-stone-950/50 px-3 py-2 text-sm leading-relaxed whitespace-pre-line ${
+                            isDone ? 'text-stone-500' : 'text-stone-300'
+                          }`}
+                        >
+                          {s.tip}
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
               {editMode ? (
                 <div className="flex shrink-0 gap-1">
