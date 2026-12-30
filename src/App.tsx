@@ -5,10 +5,11 @@ import { GuidesSection } from './components/GuidesSection';
 import { StatusSection } from './components/StatusSection';
 import { NotesSection } from './components/NotesSection';
 import { DailiesSection } from './components/DailiesSection';
-import { BookOpen, BarChart3, NotebookPen, CalendarCheck, Menu, X } from 'lucide-react';
+import { EvolutionGuide } from './components/EvolutionGuide';
+import { BookOpen, BarChart3, NotebookPen, CalendarCheck, Route, Menu, X } from 'lucide-react';
 import { RuneIcon } from './components/RuneIcon';
 
-export type MainRuneSlot = 'skill' | 'stat' | 'status' | 'notes' | 'dailies' | 'guides';
+export type MainRuneSlot = 'skill' | 'stat' | 'status' | 'notes' | 'dailies' | 'evolution' | 'guides';
 
 const SLOTS: {
   id: MainRuneSlot;
@@ -19,14 +20,15 @@ const SLOTS: {
   { id: 'skill', label: 'Runa de habilidade', hint: 'Chance de completar a runa', icon: 'skill' },
   { id: 'stat', label: 'Runa de atributo', hint: 'Comparar duas runas', icon: 'stat' },
   { id: 'status', label: 'Status', hint: 'Status de cada personagem' },
-  { id: 'notes', label: 'Anotações', hint: 'Equivalências e testes de dano' },
+  { id: 'notes', label: 'Anotações', hint: 'Equivalências e comparador de dano' },
   { id: 'dailies', label: 'Diárias e semanais', hint: 'Void, 10F e sets por personagem' },
+  { id: 'evolution', label: 'Guia de Evolução', hint: 'O que fazer, em ordem' },
   { id: 'guides', label: 'Guias', hint: 'Runas recomendadas por classe' },
 ];
 
 const readSlotFromHash = (): MainRuneSlot => {
   const h = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '';
-  return h === 'stat' || h === 'guides' || h === 'skill' || h === 'status' || h === 'notes' || h === 'dailies' ? h : 'skill';
+  return h === 'stat' || h === 'guides' || h === 'skill' || h === 'status' || h === 'notes' || h === 'dailies' || h === 'evolution' ? h : 'skill';
 };
 
 const BrandMark: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => {
@@ -105,6 +107,8 @@ const SidebarContent: React.FC<{
                 <NotebookPen className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
               ) : slot.id === 'dailies' ? (
                 <CalendarCheck className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
+              ) : slot.id === 'evolution' ? (
+                <Route className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
               ) : (
                 <BookOpen className={`w-5 h-5 ${active ? 'text-amber-300' : 'text-stone-400'}`} />
               )}
@@ -229,6 +233,8 @@ export default function App() {
             <NotesSection />
           ) : selectedSlot === 'dailies' ? (
             <DailiesSection />
+          ) : selectedSlot === 'evolution' ? (
+            <EvolutionGuide />
           ) : (
             <GuidesSection />
           )}
