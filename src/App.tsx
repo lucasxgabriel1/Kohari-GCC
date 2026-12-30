@@ -20,7 +20,7 @@ const SLOTS: {
   { id: 'skill', label: 'Runa de habilidade', hint: 'Chance de completar a runa', icon: 'skill' },
   { id: 'stat', label: 'Runa de atributo', hint: 'Comparar duas runas', icon: 'stat' },
   { id: 'status', label: 'Status', hint: 'Status de cada personagem' },
-  { id: 'notes', label: 'Anotações', hint: 'Equivalências e comparador de dano' },
+  { id: 'notes', label: 'Anotações', hint: 'Equivalências e comparador' },
   { id: 'dailies', label: 'Diárias e semanais', hint: 'Void, 10F e sets por personagem' },
   { id: 'evolution', label: 'Guia de Evolução', hint: 'O que fazer, em ordem' },
   { id: 'guides', label: 'Guias', hint: 'Runas recomendadas por classe' },

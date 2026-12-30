@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Plus, Pencil, Trash2, ArrowUp, ArrowDown, X, Sparkles } from 'lucide-react';
+import { Check, Plus, Pencil, Trash2, ArrowUp, ArrowDown, X, Sparkles, ArrowLeft, Sprout, Swords, Crown, LucideIcon } from 'lucide-react';
 
 export interface GuideStep {
   id: string;
@@ -7,28 +7,52 @@ export interface GuideStep {
   tip?: string;
 }
 
-interface GuideState {
+interface Guide {
+  id: string;
+  /** Título em duas linhas: a 1ª em branco, a 2ª em destaque */
+  title: string;
+  highlight: string;
+  subtitle: string;
+  level: string;
   steps: GuideStep[];
-  done: Record<string, string>; // id -> quando marcou (ISO)
 }
 
-const KEY = 'kohari-guia-evolucao-v1';
+interface GuideState {
+  guides: Guide[];
+  done: Record<string, string>; // id do passo -> quando marcou (ISO)
+}
 
-/** Passos padrão do guia (preenchidos com o que o usuário passar) */
-export const DEFAULT_STEPS: GuideStep[] = [];
+const KEY = 'kohari-guia-evolucao-v2';
+const OLD_KEY = 'kohari-guia-evolucao-v1';
+
+/** Guias padrão (os passos são preenchidos com o que o usuário passar) */
+export const DEFAULT_GUIDES: Guide[] = [
+  { id: 'iniciante', title: 'Guia', highlight: 'Iniciante', subtitle: 'Primeiros passos no jogo', level: 'Iniciante', steps: [] },
+  { id: 'intermediario', title: 'Guia', highlight: 'Intermediário', subtitle: 'Fortalecendo os personagens', level: 'Intermediário', steps: [] },
+  { id: 'endgame', title: 'Caminho para o', highlight: 'End Game', subtitle: 'Conteúdos mais difíceis', level: 'Avançado', steps: [] },
+];
 
 const load = (): GuideState => {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { steps: DEFAULT_STEPS, done: {} };
-    const p = JSON.parse(raw);
-    return {
-      steps: Array.isArray(p.steps) ? p.steps : DEFAULT_STEPS,
-      done: p.done && typeof p.done === 'object' ? p.done : {},
-    };
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (Array.isArray(p.guides)) return { guides: p.guides, done: p.done ?? {} };
+    }
+    // versão anterior (lista única): os passos vão para o guia Iniciante
+    const old = localStorage.getItem(OLD_KEY);
+    if (old) {
+      const p = JSON.parse(old);
+      if (Array.isArray(p.steps) && p.steps.length)
+        return {
+          guides: DEFAULT_GUIDES.map((g) => (g.id === 'iniciante' ? { ...g, steps: p.steps } : g)),
+          done: p.done ?? {},
+        };
+    }
   } catch {
-    return { steps: DEFAULT_STEPS, done: {} };
+    /* ignora */
   }
+  return { guides: DEFAULT_GUIDES, done: {} };
 };
 
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -73,8 +97,65 @@ const StepForm: React.FC<{
   );
 };
 
+const GUIDE_LOOK: Record<string, { icon: LucideIcon; accent: string; glow: string }> = {
+  iniciante: { icon: Sprout, accent: 'text-amber-300', glow: 'from-amber-400/25' },
+  intermediario: { icon: Swords, accent: 'text-sky-300', glow: 'from-sky-400/25' },
+  endgame: { icon: Crown, accent: 'text-violet-300', glow: 'from-violet-400/30' },
+};
+const lookFor = (id: string) => GUIDE_LOOK[id] ?? GUIDE_LOOK.iniciante;
+
+const GuideCard: React.FC<{ guide: Guide; done: number; onOpen: () => void }> = ({ guide, done, onOpen }) => {
+  const { icon: Icon, accent, glow } = lookFor(guide.id);
+  const total = guide.steps.length;
+  const pct = total ? (done / total) * 100 : 0;
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Abrir ${guide.title} ${guide.highlight}`}
+      className="group relative text-left aspect-[5/4] sm:aspect-[3/4] rounded-2xl overflow-hidden border border-stone-700/70 bg-stone-950 hover:border-amber-400/60 hover:-translate-y-1 transition-[transform,border-color] duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+    >
+      {/* fundo: brilho de cor e ícone grande em marca d'água */}
+      <span className={`absolute inset-0 bg-gradient-to-br ${glow} via-stone-950/40 to-stone-950`} />
+      <span className="absolute -top-10 -right-12 w-56 h-56 rounded-full border border-stone-50/10" />
+      <span className="absolute -top-2 -right-4 w-40 h-40 rounded-full border border-stone-50/5" />
+      <Icon className={`absolute top-1/2 -translate-y-[70%] right-[-12%] w-[75%] h-auto ${accent} opacity-[0.08] group-hover:opacity-[0.14] transition-opacity`} strokeWidth={1} />
+
+      <span className="relative flex h-full flex-col p-5">
+        <span className="flex items-center justify-between">
+          <span className={`w-8 h-8 rounded-full border border-current flex items-center justify-center ${accent}`}>
+            <Icon className="w-4 h-4" />
+          </span>
+          <span className="text-[10px] font-bold tracking-[0.25em] text-stone-400">KOHARI</span>
+        </span>
+
+        <span className="mt-auto">
+          <span
+            className={`block font-display font-bold uppercase leading-[1.05] text-stone-50 whitespace-nowrap ${
+              guide.title.length > 10 ? 'text-xl sm:text-[1.55rem] xl:text-[1.35rem] 2xl:text-[1.55rem]' : 'text-2xl sm:text-3xl xl:text-[1.6rem] 2xl:text-3xl'
+            }`}
+          >
+            {guide.title}
+          </span>
+          <span className={`block font-display font-bold uppercase leading-[1.05] text-2xl sm:text-3xl xl:text-[1.6rem] 2xl:text-3xl ${accent}`}>{guide.highlight}</span>
+          <span className="block mt-2 text-sm text-stone-400">{guide.subtitle}</span>
+          <span className={`block mt-4 w-8 h-0.5 rounded-full bg-current ${accent}`} />
+          <span className="mt-3 flex items-center justify-between text-[10px] font-bold tracking-[0.2em] text-stone-400 uppercase">
+            <span>{guide.level}</span>
+            <span className="font-mono tracking-normal text-xs text-stone-300">{total ? `${done}/${total}` : 'em breve'}</span>
+          </span>
+          <span className="block mt-1.5 h-1 rounded-full bg-stone-800 overflow-hidden">
+            <span className="block h-full bg-amber-400 transition-[width] duration-300" style={{ width: `${pct}%` }} />
+          </span>
+        </span>
+      </span>
+    </button>
+  );
+};
+
 export const EvolutionGuide: React.FC = () => {
   const [state, setState] = useState<GuideState>(load);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -87,10 +168,34 @@ export const EvolutionGuide: React.FC = () => {
     }
   };
 
-  const { steps, done } = state;
-  const doneCount = steps.filter((s) => done[s.id]).length;
+  const { guides, done } = state;
+  const countDone = (g: Guide) => g.steps.filter((s) => done[s.id]).length;
+  const guide = guides.find((g) => g.id === openId) ?? null;
+
+  if (!guide) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">Guia de Evolução</h2>
+          <p className="text-sm text-stone-400 mt-0.5">Escolha um guia e marque cada passo quando completar.</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 max-w-5xl">
+          {guides.map((g) => (
+            <GuideCard key={g.id} guide={g} done={countDone(g)} onOpen={() => setOpenId(g.id)} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const steps = guide.steps;
+  const doneCount = countDone(guide);
   const pct = steps.length ? (doneCount / steps.length) * 100 : 0;
   const nextId = steps.find((s) => !done[s.id])?.id;
+  const { accent } = lookFor(guide.id);
+
+  const setSteps = (next: GuideStep[], nextDone = done) =>
+    update({ guides: guides.map((g) => (g.id === guide.id ? { ...g, steps: next } : g)), done: nextDone });
 
   const toggle = (id: string) => {
     const d = { ...done };
@@ -104,21 +209,40 @@ export const EvolutionGuide: React.FC = () => {
     if (j < 0 || j >= steps.length) return;
     const next = [...steps];
     [next[i], next[j]] = [next[j], next[i]];
-    update({ ...state, steps: next });
+    setSteps(next);
   };
 
   const remove = (id: string) => {
     const d = { ...done };
     delete d[id];
-    update({ steps: steps.filter((s) => s.id !== id), done: d });
+    setSteps(
+      steps.filter((s) => s.id !== id),
+      d
+    );
   };
 
   return (
     <div className="space-y-6">
+      <button
+        type="button"
+        onClick={() => {
+          setOpenId(null);
+          setEditMode(false);
+          setEditingId(null);
+        }}
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-400 hover:text-amber-200 cursor-pointer"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        Todos os guias
+      </button>
+
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">Guia de Evolução</h2>
-          <p className="text-sm text-stone-400 mt-0.5">O que fazer, em ordem. Marque cada passo quando completar.</p>
+          <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-stone-500">{guide.level}</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-stone-50 leading-tight">
+            {guide.title} <span className={accent}>{guide.highlight}</span>
+          </h2>
+          <p className="text-sm text-stone-400 mt-0.5">{guide.subtitle}</p>
         </div>
         <button
           type="button"
@@ -151,7 +275,7 @@ export const EvolutionGuide: React.FC = () => {
 
       {steps.length === 0 && !editMode && (
         <div className="rounded-2xl border border-dashed border-stone-700 p-6 text-center space-y-2">
-          <p className="text-stone-300 font-semibold">O guia ainda não tem passos.</p>
+          <p className="text-stone-300 font-semibold">Este guia ainda não tem passos.</p>
           <p className="text-sm text-stone-500">Clique em "Editar guia" para adicionar os passos na ordem.</p>
         </div>
       )}
@@ -168,7 +292,7 @@ export const EvolutionGuide: React.FC = () => {
                   submitLabel="Salvar"
                   onCancel={() => setEditingId(null)}
                   onSave={(title, tip) => {
-                    update({ ...state, steps: steps.map((x) => (x.id === s.id ? { ...x, title, tip: tip || undefined } : x)) });
+                    setSteps(steps.map((x) => (x.id === s.id ? { ...x, title, tip: tip || undefined } : x)));
                     setEditingId(null);
                   }}
                 />
@@ -179,7 +303,7 @@ export const EvolutionGuide: React.FC = () => {
             <li
               key={s.id}
               className={`flex items-start gap-3 rounded-xl border p-3 sm:p-4 transition-colors ${
-                isNext ? 'border-amber-400/60 bg-amber-400/5' : isDone ? 'border-stone-800/70 bg-stone-900/40' : 'border-stone-800 bg-stone-900/70'
+                isNext && !editMode ? 'border-amber-400/60 bg-amber-400/5' : isDone ? 'border-stone-800/70 bg-stone-900/40' : 'border-stone-800 bg-stone-900/70'
               }`}
             >
               <span className={`mt-0.5 w-7 shrink-0 text-right font-mono text-sm font-bold ${isDone ? 'text-stone-600' : 'text-amber-300/80'}`}>{i + 1}.</span>
@@ -187,7 +311,7 @@ export const EvolutionGuide: React.FC = () => {
                 <p className={`font-semibold leading-snug ${isDone ? 'text-stone-500 line-through decoration-stone-600' : 'text-stone-100'}`}>
                   {s.title}
                   {isNext && !editMode && (
-                    <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.5 align-middle text-[10px] font-bold tracking-wider text-amber-300 no-underline">
+                    <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-amber-400/15 border border-amber-400/40 px-1.5 py-0.5 align-middle text-[10px] font-bold tracking-wider text-amber-300">
                       <Sparkles className="w-3 h-3" />
                       PRÓXIMO
                     </span>
@@ -237,7 +361,7 @@ export const EvolutionGuide: React.FC = () => {
       {editMode && (
         <div className="rounded-xl border border-dashed border-stone-700 p-3 sm:p-4 space-y-2">
           <p className="text-sm font-semibold text-stone-200">Novo passo (entra no fim da lista)</p>
-          <StepForm submitLabel="Adicionar passo" onSave={(title, tip) => update({ ...state, steps: [...steps, { id: `s-${uid()}`, title, tip: tip || undefined }] })} />
+          <StepForm submitLabel="Adicionar passo" onSave={(title, tip) => setSteps([...steps, { id: `s-${uid()}`, title, tip: tip || undefined }])} />
         </div>
       )}
     </div>
