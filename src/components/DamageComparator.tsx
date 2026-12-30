@@ -143,24 +143,6 @@ export const BaseStatsPanel: React.FC<{ base: BaseStats; onChange: (b: BaseStats
 // Comparador (parte de baixo da aba)
 // ---------------------------------------------------------------------------
 
-export interface BackPoint {
-  back: number;
-  damage: number;
-}
-
-/** Reta dano = a + s × back pelos testes registrados (mínimos quadrados) */
-function fitBack(points: BackPoint[]): { a: number; s: number } | null {
-  if (points.length < 2) return null;
-  const n = points.length;
-  const mx = points.reduce((t, p) => t + p.back, 0) / n;
-  const my = points.reduce((t, p) => t + p.damage, 0) / n;
-  const sxx = points.reduce((t, p) => t + (p.back - mx) ** 2, 0);
-  if (sxx === 0) return null;
-  const s = points.reduce((t, p) => t + (p.back - mx) * (p.damage - my), 0) / sxx;
-  const a = my - s * mx;
-  return s > 0 ? { a, s } : null;
-}
-
 type CmpKey = BaseKey | 'comboRaiva';
 type Option = { key: CmpKey; amount: string };
 
@@ -177,8 +159,7 @@ const combosLabel = (n: string) => `${n} ${n === '1' ? 'combo' : 'combos'} de ra
 /**
  * Quanto % o dano aumenta com +amount no status, a partir da base.
  * Ataque, Ataque Especial e Dano Crítico: proporcional à base (amount ÷ base).
- * Dano pelas Costas: pela reta dos seus testes (cada ponto soma a mesma quantidade de dano,
- * que pesa menos quanto maior o dano atual); sem testes, proporcional à base.
+ * Dano pelas Costas: também proporcional à base (amount ÷ base de costas).
  */
 const isAttack = (key: BaseKey) => key === 'ataque' || key === 'ataqueEspecial';
 
@@ -201,24 +182,15 @@ function baseValueFor(key: BaseKey, base: BaseStats): { value?: number; missing?
 function gainPercent(
   key: BaseKey,
   amount: number,
-  base: BaseStats,
-  fit: { a: number; s: number } | null
+  base: BaseStats
 ): { gain?: number; how: string; missing?: string } {
   const { value: b, missing } = baseValueFor(key, base);
   if (b === undefined) return { missing, how: '' };
-  if (key === 'danoCostas' && fit) {
-    const now = fit.a + fit.s * b;
-    if (now <= 0) return { missing: 'Os testes registrados não servem para essa base.', how: '' };
-    return {
-      gain: ((fit.s * amount) / now) * 100,
-      how: `pelos seus testes: cada 1% de costas soma ${formatNumberBR((fit.s / now) * 100, 3, 3)}% de dano a partir de ${formatNumberBR(b, 2)}%`,
-    };
-  }
   return {
     gain: (amount / b) * 100,
     how:
       key === 'danoCostas'
-        ? `proporcional à base (${formatNumberBR(b, 2)}%). Registre testes acima para usar os valores medidos`
+        ? `proporcional à base de costas (${formatNumberBR(b, 2)}%)`
         : isAttack(key)
         ? `em cima de Ataque + Ataque Especial da base (${fmt(b, false)})`
         : `proporcional à base de ${fmt(b, BASE_FIELDS.find((f) => f.key === key)!.pct)}`,
@@ -310,10 +282,9 @@ const OptionCard: React.FC<{
   );
 };
 
-export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }> = ({ base, tests }) => {
+export const DamageComparator: React.FC<{ base: BaseStats }> = ({ base }) => {
   const [a, setA] = useState<Option>({ key: 'ataque', amount: '1000' });
   const [b, setB] = useState<Option>({ key: 'danoCostas', amount: '10' });
-  const fit = useMemo(() => fitBack(tests), [tests]);
 
   const amountA = parseNum(a.amount);
   const amountB = parseNum(b.amount);
@@ -322,7 +293,7 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
       ? { how: '' }
       : o.key === 'comboRaiva'
       ? { gain: RAIVA_POR_COMBO * amount, how: `com +${RAIVA_POR_COMBO}% de dano por combo de Raiva` }
-      : gainPercent(o.key, amount, base, fit);
+      : gainPercent(o.key, amount, base);
   const ra = gainFor(a, amountA);
   const rb = gainFor(b, amountB);
   const both = ra.gain !== undefined && rb.gain !== undefined;
@@ -393,14 +364,9 @@ export const DamageComparator: React.FC<{ base: BaseStats; tests: BackPoint[] }>
 // ---------------------------------------------------------------------------
 
 /** Quanto do status dá exatamente `gain`% de dano, a partir da base (inverso de gainPercent) */
-function amountForGain(key: BaseKey, gain: number, base: BaseStats, fit: { a: number; s: number } | null): number | undefined {
+function amountForGain(key: BaseKey, gain: number, base: BaseStats): number | undefined {
   const b = baseValueFor(key, base).value;
   if (b === undefined) return undefined;
-  if (key === 'danoCostas' && fit) {
-    const now = fit.a + fit.s * b;
-    if (now <= 0) return undefined;
-    return ((gain / 100) * now) / fit.s;
-  }
   return (gain / 100) * b;
 }
 
@@ -435,9 +401,8 @@ const loadEq = (): EqRow[] => {
 
 const fmtAmount = (v: number, pct: boolean) => (pct ? `${formatNumberBR(v, 2)}%` : formatNumberBR(Math.round(v), 0));
 
-export const EquivalencePanel: React.FC<{ base: BaseStats; tests: BackPoint[] }> = ({ base, tests }) => {
+export const EquivalencePanel: React.FC<{ base: BaseStats }> = ({ base }) => {
   const [rows, setRows] = useState<EqRow[]>(loadEq);
-  const fit = useMemo(() => fitBack(tests), [tests]);
 
   const update = (next: EqRow[]) => {
     setRows(next);
@@ -476,7 +441,7 @@ export const EquivalencePanel: React.FC<{ base: BaseStats; tests: BackPoint[] }>
         {rows.map((r) => {
           const opt = EQ_OPTIONS.find((o) => o.key === r.key)!;
           // ganho de dano desta linha
-          const gain = r.key === 'dano' ? r.amount : gainPercent(r.key, r.amount, base, fit).gain;
+          const gain = r.key === 'dano' ? r.amount : gainPercent(r.key, r.amount, base).gain;
           const targets = BASE_FIELDS.filter((f) => f.key !== r.key);
           return (
             <li key={r.id} className="rounded-xl bg-stone-950/60 border border-stone-800 p-3 space-y-2">
@@ -524,7 +489,7 @@ export const EquivalencePanel: React.FC<{ base: BaseStats; tests: BackPoint[] }>
               </div>
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {targets.map((t) => {
-                  const amt = gain === undefined ? undefined : amountForGain(t.key, gain, base, fit);
+                  const amt = gain === undefined ? undefined : amountForGain(t.key, gain, base);
                   return (
                     <span key={t.key} className="text-stone-400">
                       <strong className="font-mono text-stone-50">{amt === undefined ? '—' : fmtAmount(amt, t.pct)}</strong>{' '}
