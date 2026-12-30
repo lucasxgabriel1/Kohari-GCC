@@ -143,6 +143,14 @@ export const BaseStatsPanel: React.FC<{ base: BaseStats; onChange: (b: BaseStats
 // Comparador (parte de baixo da aba)
 // ---------------------------------------------------------------------------
 
+/**
+ * Dano pelas Costas segue os ganhos medidos (70→80% = +5%, 80→90% = +4,7%).
+ * Esses testes formam uma reta: dano ∝ (COSTAS_OFFSET + costas%). Ou seja, cada 1% de costas
+ * soma a mesma quantidade de dano, e pesa menos quanto mais costas você já tem.
+ * Reta dos pontos (70; 100), (80; 105), (90; 109,94) → offset ≈ 131,2.
+ */
+const COSTAS_OFFSET = 65.22 / 0.497;
+
 type CmpKey = BaseKey | 'comboRaiva';
 type Option = { key: CmpKey; amount: string };
 
@@ -159,7 +167,7 @@ const combosLabel = (n: string) => `${n} ${n === '1' ? 'combo' : 'combos'} de ra
 /**
  * Quanto % o dano aumenta com +amount no status, a partir da base.
  * Ataque, Ataque Especial e Dano Crítico: proporcional à base (amount ÷ base).
- * Dano pelas Costas: também proporcional à base (amount ÷ base de costas).
+ * Dano pelas Costas: pelos ganhos medidos (ver COSTAS_OFFSET).
  */
 const isAttack = (key: BaseKey) => key === 'ataque' || key === 'ataqueEspecial';
 
@@ -186,12 +194,17 @@ function gainPercent(
 ): { gain?: number; how: string; missing?: string } {
   const { value: b, missing } = baseValueFor(key, base);
   if (b === undefined) return { missing, how: '' };
+  if (key === 'danoCostas') {
+    const now = COSTAS_OFFSET + b;
+    return {
+      gain: (amount / now) * 100,
+      how: `pelos ganhos medidos (70→80% = +5%, 80→90% = +4,7%): cada 1% de costas soma ${formatNumberBR(100 / now, 3, 3)}% de dano a partir de ${formatNumberBR(b, 2)}%`,
+    };
+  }
   return {
     gain: (amount / b) * 100,
     how:
-      key === 'danoCostas'
-        ? `proporcional à base de costas (${formatNumberBR(b, 2)}%)`
-        : isAttack(key)
+      isAttack(key)
         ? `em cima de Ataque + Ataque Especial da base (${fmt(b, false)})`
         : `proporcional à base de ${fmt(b, BASE_FIELDS.find((f) => f.key === key)!.pct)}`,
   };
@@ -367,6 +380,7 @@ export const DamageComparator: React.FC<{ base: BaseStats }> = ({ base }) => {
 function amountForGain(key: BaseKey, gain: number, base: BaseStats): number | undefined {
   const b = baseValueFor(key, base).value;
   if (b === undefined) return undefined;
+  if (key === 'danoCostas') return (gain / 100) * (COSTAS_OFFSET + b);
   return (gain / 100) * b;
 }
 
