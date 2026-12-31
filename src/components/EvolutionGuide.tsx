@@ -41,6 +41,11 @@ const INICIANTE_STEPS: GuideStep[] = [
       '2º Escolher um personagem que você goste da gameplay e buildar ele em paralelo com o personagem que vai carregar sua conta por ser do meta.\n\n' +
       'Caso o personagem escolhido como seu preferido esteja no meta, aí facilita as coisas.',
   },
+  {
+    id: 'ini-guilda',
+    title: 'Procure uma guilda',
+    tip: 'Este link é para o Discord oficial do Grand Chase Classic e também leva direto para a seleção de guildas: https://discord.gg/977zCzsJb',
+  },
 ];
 
 /** Passos padrão por guia. Passos novos aparecem para quem já tem o guia salvo,
@@ -105,6 +110,27 @@ const load = (): GuideState => {
   }
   return { guides: DEFAULT_GUIDES, done: {} };
 };
+
+/** Mostra o texto com os links (http/https) clicáveis */
+const Linkified: React.FC<{ text: string }> = ({ text }) => (
+  <>
+    {text.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+      /^https?:\/\//.test(part) ? (
+        <a
+          key={i}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:decoration-amber-300 break-all"
+        >
+          {part}
+        </a>
+      ) : (
+        <React.Fragment key={i}>{part}</React.Fragment>
+      )
+    )}
+  </>
+);
 
 const uid = () => Math.random().toString(36).slice(2, 9);
 const inputCls =
@@ -396,7 +422,7 @@ export const EvolutionGuide: React.FC = () => {
                             isDone ? 'text-stone-500' : 'text-stone-300'
                           }`}
                         >
-                          {s.tip}
+                          <Linkified text={s.tip} />
                         </p>
                       )}
                     </>
