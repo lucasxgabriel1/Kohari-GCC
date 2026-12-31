@@ -50,6 +50,14 @@ const INICIANTE_STEPS: GuideStep[] = [
       'Alguns conteúdos são facilitados em 10x se você tiver uma guilda.\n' +
       'Você pode procurar pessoas para jogar junto e também até fazer trade de conteúdos para facilitar seu farm (falaremos sobre isso mais para frente).',
   },
+  {
+    id: 'ini-torre-ilusoes',
+    title: 'Torre das Ilusões',
+    tip:
+      'Subir os andares da torre com seus personagens mais fortes, mas os primeiros andares você vai conseguir fazer até com os bonecos nível 85.\n\n' +
+      'O ideal é todos estarem no andar 30 para você farmar muito XP e subir de nível muito rápido.\n\n' +
+      'Você pode tentar pedir ajuda na sua guilda ou fazer o trade que comentei mais cedo: você ajuda uma pessoa em um conteúdo X e a pessoa te ajuda a subir os andares da torre.',
+  },
 ];
 
 /** Passos padrão por guia. Passos novos aparecem para quem já tem o guia salvo,
