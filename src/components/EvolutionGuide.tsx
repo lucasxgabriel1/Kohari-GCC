@@ -44,7 +44,11 @@ const INICIANTE_STEPS: GuideStep[] = [
   {
     id: 'ini-guilda',
     title: 'Procure uma guilda',
-    tip: 'Este link é para o Discord oficial do Grand Chase Classic e também leva direto para a seleção de guildas: https://discord.gg/977zCzsJb',
+    tip:
+      'Este link é para o Discord oficial do Grand Chase Classic e também leva direto para a seleção de guildas: https://discord.gg/977zCzsJb\n\n' +
+      'Qual o objetivo de ter uma guilda?\n' +
+      'Alguns conteúdos são facilitados em 10x se você tiver uma guilda.\n' +
+      'Você pode procurar pessoas para jogar junto e também até fazer trade de conteúdos para facilitar seu farm (falaremos sobre isso mais para frente).',
   },
 ];
 
@@ -52,6 +56,24 @@ const INICIANTE_STEPS: GuideStep[] = [
  *  no lugar certo, a não ser que a pessoa já tenha visto (e talvez apagado) o passo. */
 const DEFAULT_STEPS_BY_GUIDE: Record<string, GuideStep[]> = { iniciante: INICIANTE_STEPS };
 const ALL_DEFAULT_IDS = Object.values(DEFAULT_STEPS_BY_GUIDE).flatMap((l) => l.map((x) => x.id));
+
+/** Textos antigos dos passos padrão: se o passo salvo ainda tem um deles (não foi editado),
+ *  troca pelo texto atual */
+const OLD_DEFAULT_TIPS: Record<string, string[]> = {
+  'ini-guilda': [
+    'Este link é para o Discord oficial do Grand Chase Classic e também leva direto para a seleção de guildas: https://discord.gg/977zCzsJb',
+  ],
+};
+const refreshDefaultTexts = (guides: Guide[]): Guide[] =>
+  guides.map((g) => ({
+    ...g,
+    steps: g.steps.map((st) => {
+      const olds = OLD_DEFAULT_TIPS[st.id];
+      if (!olds || !olds.includes(st.tip ?? '')) return st;
+      const cur = DEFAULT_STEPS_BY_GUIDE[g.id]?.find((d) => d.id === st.id);
+      return cur ? { ...st, tip: cur.tip } : st;
+    }),
+  }));
 
 /** Insere os passos padrão ainda não vistos, logo depois do passo padrão anterior que existir */
 function addNewDefaults(guides: Guide[], seen: Set<string>): Guide[] {
@@ -92,7 +114,7 @@ const load = (): GuideState => {
         const seen = new Set<string>(
           Array.isArray(p.seenDefaults) ? p.seenDefaults : p.seededV3 ? ['ini-nivel-85', 'ini-despertar'] : []
         );
-        return { guides: addNewDefaults(p.guides, seen), done: p.done ?? {} };
+        return { guides: refreshDefaultTexts(addNewDefaults(p.guides, seen)), done: p.done ?? {} };
       }
     }
     // versão anterior (lista única): os passos vão para o guia Iniciante
@@ -111,24 +133,32 @@ const load = (): GuideState => {
   return { guides: DEFAULT_GUIDES, done: {} };
 };
 
-/** Mostra o texto com os links (http/https) clicáveis */
+/** Mostra o texto com os links (http/https) clicáveis; linhas que terminam em "?" viram subtítulo */
+const linkify = (text: string, keyBase: string) =>
+  text.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+    /^https?:\/\//.test(part) ? (
+      <a
+        key={`${keyBase}-${i}`}
+        href={part}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:decoration-amber-300 break-all"
+      >
+        {part}
+      </a>
+    ) : (
+      <React.Fragment key={`${keyBase}-${i}`}>{part}</React.Fragment>
+    )
+  );
+
 const Linkified: React.FC<{ text: string }> = ({ text }) => (
   <>
-    {text.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
-      /^https?:\/\//.test(part) ? (
-        <a
-          key={i}
-          href={part}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold text-amber-300 underline decoration-amber-300/40 underline-offset-2 hover:decoration-amber-300 break-all"
-        >
-          {part}
-        </a>
-      ) : (
-        <React.Fragment key={i}>{part}</React.Fragment>
-      )
-    )}
+    {text.split('\n').map((line, i, all) => (
+      <React.Fragment key={i}>
+        {line.trim().endsWith('?') ? <strong className="font-semibold text-stone-100">{linkify(line, `l${i}`)}</strong> : linkify(line, `l${i}`)}
+        {i < all.length - 1 && '\n'}
+      </React.Fragment>
+    ))}
   </>
 );
 
