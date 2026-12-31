@@ -32,7 +32,43 @@ const INICIANTE_STEPS: GuideStep[] = [
     title: 'Desperte os bonecos',
     tip: 'Despertar 10 bonecos para pegar todos os buffs, mas a recomendação é despertar todos os bonecos quando possível.',
   },
+  {
+    id: 'ini-personagem-principal',
+    title: 'Escolha o personagem principal',
+    tip:
+      'O ideal agora é você escolher 2 personagens.\n' +
+      '1º Um meta para buildar sua conta mais rápido ou, se for mono char, buildar seu boneco principal mais rápido.\n' +
+      '2º Escolher um personagem que você goste da gameplay e buildar ele em paralelo com o personagem que vai carregar sua conta por ser do meta.\n\n' +
+      'Caso o personagem escolhido como seu preferido esteja no meta, aí facilita as coisas.',
+  },
 ];
+
+/** Passos padrão por guia. Passos novos aparecem para quem já tem o guia salvo,
+ *  no lugar certo, a não ser que a pessoa já tenha visto (e talvez apagado) o passo. */
+const DEFAULT_STEPS_BY_GUIDE: Record<string, GuideStep[]> = { iniciante: INICIANTE_STEPS };
+const ALL_DEFAULT_IDS = Object.values(DEFAULT_STEPS_BY_GUIDE).flatMap((l) => l.map((x) => x.id));
+
+/** Insere os passos padrão ainda não vistos, logo depois do passo padrão anterior que existir */
+function addNewDefaults(guides: Guide[], seen: Set<string>): Guide[] {
+  return guides.map((g) => {
+    const defaults = DEFAULT_STEPS_BY_GUIDE[g.id];
+    if (!defaults) return g;
+    const steps = [...g.steps];
+    defaults.forEach((d, i) => {
+      if (seen.has(d.id) || steps.some((x) => x.id === d.id)) return;
+      let at = 0;
+      for (let j = i - 1; j >= 0; j--) {
+        const k = steps.findIndex((x) => x.id === defaults[j].id);
+        if (k >= 0) {
+          at = k + 1;
+          break;
+        }
+      }
+      steps.splice(at, 0, d);
+    });
+    return { ...g, steps };
+  });
+}
 
 /** Guias padrão */
 export const DEFAULT_GUIDES: Guide[] = [
@@ -47,11 +83,11 @@ const load = (): GuideState => {
     if (raw) {
       const p = JSON.parse(raw);
       if (Array.isArray(p.guides)) {
-        // guias salvos antes dos passos padrão: o Iniciante vazio recebe os passos padrão (uma vez)
-        const guides: Guide[] = p.seededV3
-          ? p.guides
-          : p.guides.map((g: Guide) => (g.id === 'iniciante' && g.steps.length === 0 ? { ...g, steps: INICIANTE_STEPS } : g));
-        return { guides, done: p.done ?? {} };
+        // passos padrão que a pessoa já viu: não voltam se ela apagou
+        const seen = new Set<string>(
+          Array.isArray(p.seenDefaults) ? p.seenDefaults : p.seededV3 ? ['ini-nivel-85', 'ini-despertar'] : []
+        );
+        return { guides: addNewDefaults(p.guides, seen), done: p.done ?? {} };
       }
     }
     // versão anterior (lista única): os passos vão para o guia Iniciante
@@ -178,7 +214,7 @@ export const EvolutionGuide: React.FC = () => {
   const update = (next: GuideState) => {
     setState(next);
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...next, seededV3: true }));
+      localStorage.setItem(KEY, JSON.stringify({ ...next, seenDefaults: ALL_DEFAULT_IDS }));
     } catch {
       /* sem armazenamento */
     }
